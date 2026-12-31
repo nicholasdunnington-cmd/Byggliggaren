@@ -63,6 +63,12 @@ export async function createFormalPdf(footer: string) {
       y -= 4;
     },
     table(columns: PdfColumn[], rows: PdfRow[], header?: string[]) {
+      if (header?.[1] === "Not" && rows.every((row) => !(row.cells[1] ?? "").trim())) {
+        const noteWidth = columns[1]?.width ?? 0;
+        columns = columns.filter((_, i) => i !== 1).map((col, i) => i === 0 ? { ...col, width: col.width + noteWidth } : col);
+        header = header.filter((_, i) => i !== 1);
+        rows = rows.map((row) => ({ ...row, cells: row.cells.filter((_, i) => i !== 1) }));
+      }
       const size = 9.5;
       const xs: number[] = [];
       let x = M;
@@ -72,17 +78,18 @@ export async function createFormalPdf(footer: string) {
         if (!col || !text) return 0;
         const left = xs[i] ?? M;
         if (col.align === "right") {
-          const t = safe(text);
-          page.drawText(t, { x: left + col.width - f.widthOfTextAtSize(t, size), y, size, font: f, color });
-          return 1;
+          const lines = safe(text).split("\n");
+          lines.forEach((t, n) => page.drawText(t, { x: left + col.width - f.widthOfTextAtSize(t, size), y: y - n * (size + 3), size, font: f, color }));
+          return lines.length;
         }
         const lines = wrap(text, size, col.width - indent - 6, f);
         lines.forEach((line, n) => page.drawText(line, { x: left + indent, y: y - n * (size + 3), size, font: f, color }));
         return lines.length;
       };
       const rowHeight = (r: string[], f: PDFFont, indent = 0) => {
-        const first = columns[0];
-        const n = first && first.align !== "right" ? wrap(r[0] ?? "", size, first.width - indent - 6, f).length : 1;
+        const n = Math.max(1, ...columns.map((col, i) => col.align === "right"
+          ? safe(r[i] ?? "").split("\n").length
+          : wrap(r[i] ?? "", size, col.width - (i === 0 ? indent : 0) - 6, f).length));
         return n * (size + 3) + 3;
       };
       if (header) {

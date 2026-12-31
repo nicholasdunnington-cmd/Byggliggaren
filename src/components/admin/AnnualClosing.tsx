@@ -291,6 +291,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                 </div>
                 <div className="space-y-2">
                   <Label>Undertecknare (samtliga styrelseledamöter och eventuell VD)</Label>
+                  <p className="text-xs text-muted-foreground">VD skriver under som verkställande direktör. En suppleant undertecknar som ersättande styrelseledamot bara om personen har trätt in i en ledamots ställe. Kontrollera rollerna mot bolagets registreringsbevis.</p>
                   {form.signers.map((s, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
                       <Input aria-label="Namn" placeholder="Namn" value={s.name} onChange={(e) => set("signers", form.signers.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
@@ -302,6 +303,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                 </div>
                 <div className="space-y-2">
                   <Label>Fastställelseintyget undertecknas av</Label>
+                  <p className="text-xs text-muted-foreground">Intyget innehåller att kopian överensstämmer med originalet. Vid inskick på papper ska fastställelseintyget undertecknas i original av en styrelseledamot eller VD.</p>
                   {form.certSigners.map((s, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
                       <Input aria-label={`Namn fastställelseintyg ${i + 1}`} placeholder="Namn" value={s.name} onChange={(e) => set("certSigners", form.certSigners.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  annualEventsText, annualReportMissing, certIntroSubject, defaultAnnualForm, dischargeDecisionText, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
+  annualEventsText, annualReportMissing, annualSignerRole, certIntroSubject, currentAssetGroups, defaultAnnualForm, dischargeDecisionText, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
   parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
@@ -9,6 +9,22 @@ const vouchers = [
   { id: "b", voucher_date: "2026-03-05" },
   { id: "c", voucher_date: "2026-06-20" },
 ];
+
+describe("Årsredovisningens rättelser", () => {
+  it("räknar 730 kr förutbetalt i kortfristiga fordringar, inte i bankgruppen", () => {
+    expect(currentAssetGroups({ forutbetalda: 730, kundfordringar: 100, ovrigaFordringar: 20, kassaBank: 5000, lager: 900, placeringar: 800 })).toEqual({ receivables: 850, cash: 5000 });
+    expect(currentAssetGroups({ forutbetalda: 730 })).toEqual({ receivables: 730, cash: 0 });
+  });
+  it("låter VD underteckna som VD även om suppleant står i sparad befattning", () => {
+    expect(annualSignerRole("Verkställande direktör och suppleant")).toBe("Verkställande direktör");
+    expect(annualSignerRole("VD och styrelsesuppleant")).toBe("Verkställande direktör");
+    expect(annualSignerRole("Styrelseledamot")).toBe("Styrelseledamot");
+    expect(annualSignerRole("Styrelseledamot (ersättare för ordinarie ledamot)")).toBe("Styrelseledamot (ersättare för ordinarie ledamot)");
+    const saved = parseAnnualForm({ signers: [{ name: "Nicholas", role: "VD och suppleant" }], certSigners: [{ name: "Nicholas", role: "VD och suppleant" }] });
+    expect(saved.signers[0]?.role).toBe("Verkställande direktör");
+    expect(resolveCertSigners(saved)[0]?.role).toBe("Verkställande direktör");
+  });
+});
 const line = (voucher_id: string, account_number: string, debit: number, credit: number) => ({ voucher_id, account_number, debit, credit });
 const lines = [
   line("a", "1931", 25000, 0), line("a", "2081", 0, 25000),

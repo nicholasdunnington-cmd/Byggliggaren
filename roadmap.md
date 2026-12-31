@@ -1,5 +1,10 @@
 # Roadmap
 
+## Årsredovisningens uppställning och intyg
+- [x] Full räkenskapsperiod i resultaträkningen, balansgrupper med delsummor, VD utan suppleant i underskrift, kopieintyg och punkt i frivilliga noter.
+- [x] 25 regeltester godkända; första årets sex PDF-sidor samt jämförelseårets resultat/balans visuellt kontrollerade. Periodrubriker ryms på två rader och tom Not-kolumn utelämnas. Formulärets anvisningar provade på dator/mobil utan sparning.
+- [ ] Publicering och ny PDF av färdig bokföring; registrerade bolagsroller ska kontrolleras mot registreringsbeviset av Nicholas.
+
 ## Byggliggarens granskningstexter
 - [x] Bokio på prissidan med konsekvent integrationsinformation.
 - [x] In- och utcheckning utan täckning i manual-PDF och granskningstext; 11 sidor och sidlayout kontrollerad.

@@ -1,7 +1,7 @@
 import { createFormalPdf, type PdfRow } from "./formal-pdf";
 import {
-  BS_CURRENT, BS_FIXED, BS_MIDDLE, BS_RESTRICTED, BS_SHORT, COMPANY_NAME, RR_COSTS, RR_DISPOSITIONS, RR_FINANCIAL,
-  RR_INCOME, RR_TAX, annualEventsText, annualReportMissing, certIntroSubject, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr, resolveCertSigners,
+  BS_CURRENT, BS_FIXED, BS_MIDDLE, BS_RECEIVABLES, BS_RESTRICTED, BS_SHORT, COMPANY_NAME, RR_COSTS, RR_DISPOSITIONS, RR_FINANCIAL,
+  RR_INCOME, RR_TAX, annualEventsText, annualReportMissing, annualSignerRole, certIntroSubject, currentAssetGroups, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr, resolveCertSigners,
   type AnnualFigures, type AnnualForm, type K2Leaves,
 } from "./k2-report";
 
@@ -104,27 +104,30 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   const dividend = Math.max(0, parseKr(form.dividend));
   const available = (current["balanserat"] ?? 0) + cur.aretsResultat;
   pdf.keep(120);
-  pdf.p("Styrelsen föreslår att till förfogande stående medel:");
+  pdf.p("Till årsstämmans förfogande står följande resultat:");
   const dispCols = [{ width: pdf.width - 130 }, { width: 130, align: "right" as const }];
   pdf.table(dispCols, [
     { cells: ["Balanserat resultat", formatKr(current["balanserat"] ?? 0)] },
     { cells: ["Årets resultat", formatKr(cur.aretsResultat)] },
     { cells: ["Summa", formatKr(available)], bold: true, ruleAbove: true },
   ]);
-  pdf.p("disponeras så att");
+  pdf.p("Styrelsen föreslår följande resultatdisposition:");
   pdf.table(dispCols, [
     ...(dividend ? [{ cells: ["till aktieägarna utdelas", formatKr(dividend)] }] : []),
     { cells: ["i ny räkning överförs", formatKr(available - dividend)] },
     { cells: ["Summa", formatKr(available)], bold: true, ruleAbove: true },
   ]);
-  pdf.p(dividend ? `Styrelsen föreslår en utdelning om ${formatKr(dividend)} kr.` : "Styrelsen föreslår att ingen utdelning lämnas.");
+  pdf.p(dividend ? `Styrelsen föreslår en utdelning om ${formatKr(dividend)} kr.` : available < 0
+    ? `Styrelsen föreslår att den ansamlade förlusten, ${formatKr(Math.abs(available))} kr, överförs i ny räkning.`
+    : `Styrelsen föreslår att ${formatKr(available)} kr överförs i ny räkning.`);
   pdf.p("Beträffande bolagets resultat och ställning i övrigt hänvisas till efterföljande resultat- och balansräkning samt noter.");
 
   // ---- Resultaträkning ----
   pdf.newPage();
   pdf.h1("Resultaträkning");
   const financialRows = RR_FINANCIAL.flatMap((d) => leaf(d));
-  const rrHeader = ["Belopp i kr", "Not", ...pair(year, prevYear)];
+  const periodHeader = (y: string) => fiscalYearPeriod(y).label.replace(" – ", " –\n");
+  const rrHeader = ["Belopp i kr", "Not", ...pair(periodHeader(year), periodHeader(prevYear))];
   pdf.table(columns, [
     heading("Rörelseintäkter, lagerförändringar m.m."),
     ...RR_INCOME.flatMap((d) => leaf(d, { always: d.key === "nettoomsattning" })),
@@ -150,6 +153,9 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   pdf.h1("Balansräkning");
   const bsHeader = ["Belopp i kr", "Not", ...pair(period.end, `${prevYear}-12-31`)];
   const hasFixed = cur.anlaggning !== 0 || (prev?.anlaggning ?? 0) !== 0;
+  const groups = currentAssetGroups(current);
+  const prevGroups = previous ? currentAssetGroups(previous) : null;
+  const receivableRows = BS_RECEIVABLES.flatMap((d) => leaf(d));
   pdf.table(columns, [
     { cells: ["TILLGÅNGAR"], bold: true },
     ...(hasFixed ? [
@@ -158,7 +164,16 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
       total("Summa anläggningstillgångar", cur.anlaggning, prev?.anlaggning),
     ] : []),
     heading("Omsättningstillgångar"),
-    ...BS_CURRENT.flatMap((d) => leaf(d, { always: d.key === "kassaBank" })),
+    ...BS_CURRENT.filter((d) => d.key === "lager").flatMap((d) => leaf(d)),
+    ...(receivableRows.length ? [
+      heading("Kortfristiga fordringar"),
+      ...receivableRows,
+      total("Summa kortfristiga fordringar", groups.receivables, prevGroups?.receivables),
+    ] : []),
+    ...BS_CURRENT.filter((d) => d.key === "placeringar").flatMap((d) => leaf(d)),
+    heading("Kassa och bank"),
+    ...BS_CURRENT.filter((d) => d.key === "kassaBank").flatMap((d) => leaf(d, { always: true })),
+    total("Summa kassa och bank", groups.cash, prevGroups?.cash),
     total("Summa omsättningstillgångar", cur.omsattning, prev?.omsattning),
     { ...total("SUMMA TILLGÅNGAR", cur.tillgangar, prev?.tillgangar), gapAbove: 6 },
   ], bsHeader);
@@ -196,10 +211,10 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
     } else if (note.key === "langfristiga") {
       pdf.p(blank(form.noteLongTermDebt, 60));
     } else if (note.key === "sakerheter") {
-      pdf.p(`Ställda säkerheter: ${form.notePledged.trim() || "Inga"}`);
-      pdf.p(`Eventualförpliktelser: ${form.noteContingent.trim() || "Inga"}`);
+      pdf.p(noteSentence(`Ställda säkerheter: ${form.notePledged.trim() || "Inga"}`));
+      pdf.p(noteSentence(`Eventualförpliktelser: ${form.noteContingent.trim() || "Inga"}`));
     } else if (note.key === "efter") {
-      pdf.p(form.noteAfterYear.trim());
+      pdf.p(noteSentence(form.noteAfterYear.trim()));
     }
   }
 
@@ -207,7 +222,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   pdf.h1("Underskrifter");
   pdf.p(`${blank(form.signPlace, 16)} ${blank(form.signDate, 12)}`);
   const signers = form.signers.filter((s) => s.name.trim());
-  for (const signer of signers.length ? signers : [{ name: "", role: "Styrelseledamot" }]) pdf.signature(signer.name.trim(), signer.role.trim());
+  for (const signer of signers.length ? signers : [{ name: "", role: "Styrelseledamot" }]) pdf.signature(signer.name.trim(), annualSignerRole(signer.role));
 
   // ---- Fastställelseintyg ----
   pdf.newPage();
@@ -215,8 +230,11 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   const certSigners = resolveCertSigners(form);
   pdf.p(`${certIntroSubject(certSigners)} i ${COMPANY_NAME} intygar att resultaträkningen och balansräkningen i årsredovisningen har fastställts på årsstämma ${blank(form.agmDate, 12)}.`);
   pdf.p("Årsstämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag till resultatdisposition i förvaltningsberättelsen.");
+  pdf.p(`${certSigners.length > 1 ? "Vi" : "Jag"} intygar även att denna kopia av årsredovisningen överensstämmer med originalet.`);
   pdf.p(`${blank(form.signPlace, 16)} ${blank(form.certDate, 12)}`);
-  for (const signer of certSigners) pdf.signature(signer.name, signer.role);
+  for (const signer of certSigners) pdf.signature(signer.name, annualSignerRole(signer.role));
 
   return pdf.save();
 }
+
+const noteSentence = (text: string) => /[.!?]$/.test(text) ? text : `${text}.`;

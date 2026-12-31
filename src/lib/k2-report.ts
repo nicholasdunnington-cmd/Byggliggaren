@@ -73,6 +73,21 @@ export const BS_CURRENT: LeafDef[] = [
   { key: "placeringar", label: "Kortfristiga placeringar", ranges: [[1800, 1899]] },
   { key: "kassaBank", label: "Kassa och bank", ranges: [[1900, 1999]] },
 ];
+export const BS_RECEIVABLES = BS_CURRENT.filter((d) => ["kundfordringar", "ovrigaFordringar", "forutbetalda"].includes(d.key));
+
+export function currentAssetGroups(leaves: K2Leaves) {
+  return {
+    receivables: BS_RECEIVABLES.reduce((sum, d) => sum + (leaves[d.key] ?? 0), 0),
+    cash: leaves["kassaBank"] ?? 0,
+  };
+}
+
+/** VD undertecknar i sin VD-roll, inte i rollen som suppleant. Andra roller lämnas orörda. */
+export function annualSignerRole(role: string): string {
+  return /\b(?:vd|verkställande direktör)\b/i.test(role) && /suppleant/i.test(role)
+    ? "Verkställande direktör"
+    : role.trim();
+}
 /** Eget kapital och skulder: kredit minus debet, ackumulerat till balansdagen. */
 export const BS_RESTRICTED: LeafDef[] = [
   { key: "aktiekapital", label: "Aktiekapital", ranges: [[2080, 2084]] },
@@ -361,6 +376,10 @@ export function parseAnnualForm(saved: unknown): AnnualForm {
   if (!("dischargeCeo" in source) && typeof source["adjusters"] === "string" && !source["adjusters"].trim()) {
     out["adjusters"] = base.adjusters;
   }
+  for (const key of ["signers", "certSigners"] as const) {
+    const signers = out[key] as Signer[];
+    out[key] = signers.map((signer) => ({ ...signer, role: annualSignerRole(signer.role) }));
+  }
   return out as AnnualForm;
 }
 
@@ -376,7 +395,7 @@ export function dischargeDecisionText(form: AnnualForm, year: string): string {
 export function resolveCertSigners(form: AnnualForm): Signer[] {
   const clean = (list: Signer[]) => list
     .filter((s) => s.name.trim())
-    .map((s) => ({ name: s.name.trim(), role: s.role.trim() || "Styrelseledamot" }));
+    .map((s) => ({ name: s.name.trim(), role: annualSignerRole(s.role) || "Styrelseledamot" }));
   const cert = clean(form.certSigners);
   if (cert.length) return cert;
   const board = clean(form.signers);
