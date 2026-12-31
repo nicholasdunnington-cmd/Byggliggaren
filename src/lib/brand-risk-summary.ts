@@ -2,6 +2,16 @@
 export type RiskSeverity = "red" | "yellow" | "green";
 export type RiskCounts = Record<RiskSeverity, number>;
 
+/** Beslut är sajtbundna och använder samma stabila nyckel som skannerns grupper. */
+export function riskAcceptanceId(site: string, key: string): string {
+  return JSON.stringify([site, key]);
+}
+
+export function openRiskGroups<T extends { key: string }>(site: string, groups: T[], accepted: readonly string[]): T[] {
+  const ids = new Set(accepted);
+  return groups.filter((g) => !ids.has(riskAcceptanceId(site, g.key)));
+}
+
 export function countBySeverity(groups: { severity: RiskSeverity }[]): RiskCounts {
   const counts: RiskCounts = { red: 0, yellow: 0, green: 0 };
   for (const g of groups) counts[g.severity] += 1;

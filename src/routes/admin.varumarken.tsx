@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, ShieldCheck, ChevronDown } from "lucide-react";
-import { loadBrandRiskResults, saveBrandRiskResults, siteVerdict, countBySeverity } from "@/lib/brand-risk-summary";
+import { loadBrandRiskResults, saveBrandRiskResults, siteVerdict, countBySeverity, openRiskGroups, riskAcceptanceId } from "@/lib/brand-risk-summary";
 import { Button } from "@/components/ui/button";
-import { adminBrandRiskList, adminBrandRiskScan } from "@/lib/brand-risk.functions";
+import { adminBrandRiskList, adminBrandRiskScan, adminBrandRiskAccepted, adminBrandRiskAccept } from "@/lib/brand-risk.functions";
 
 const LOVABLE_URL = "https://lovable.dev/projects/ca279a98-57d0-4a6f-8a70-6bae21c10c38";
 const MANUAL_PATH = "/anvandarmanual.pdf";
@@ -81,6 +82,21 @@ const timeFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm",
 function BrandRiskPage() {
   const list = useServerFn(adminBrandRiskList);
   const scan = useServerFn(adminBrandRiskScan);
+  const getAccepted = useServerFn(adminBrandRiskAccepted);
+  const acceptRisk = useServerFn(adminBrandRiskAccept);
+  const queryClient = useQueryClient();
+  const acceptedQuery = useQuery({ queryKey: ["brand-risk-accepted"], queryFn: () => getAccepted() });
+  const accepted = acceptedQuery.data ?? [];
+  const acceptance = useMutation({
+    mutationFn: acceptRisk,
+    onSuccess: (result) => {
+      queryClient.setQueryData<string[]>(["brand-risk-accepted"], (prev = []) => result.accepted
+        ? [...new Set([...prev, result.id])] : prev.filter((id) => id !== result.id));
+      void queryClient.invalidateQueries({ queryKey: ["brand-risk-accepted"] });
+      toast.success(result.accepted ? "Risken är accepterad och dold." : "Iakttagelsen visas igen.");
+    },
+    onError: () => toast.error("Kunde inte spara riskbeslutet. Försök igen."),
+  });
   const [results, setResults] = useState<Results>({});
   const [running, setRunning] = useState<Site | null>(null);
   const [queued, setQueued] = useState(false);
@@ -144,20 +160,22 @@ function BrandRiskPage() {
     window.open(LOVABLE_URL, "_blank", "noopener");
   }
 
-  const all = SITES.flatMap((s) => (results[s.id]?.groups ?? []).map((g) => ({ ...g, site: s })));
+  const all = SITES.flatMap((s) => openRiskGroups(s.id, results[s.id]?.groups ?? [], accepted).map((g) => ({ ...g, site: s })));
+  const acceptedGroups = SITES.flatMap((s) => (results[s.id]?.groups ?? [])
+    .filter((g) => accepted.includes(riskAcceptanceId(s.id, g.key))).map((g) => ({ ...g, site: s })));
   const bySeverity = (severity: Severity) => all.filter((g) => g.severity === severity);
   const red = bySeverity("red"), yellow = bySeverity("yellow"), green = bySeverity("green");
   const anyResult = SITES.some((s) => results[s.id]);
   const failed = SITES.flatMap((s) => (results[s.id]?.failed ?? []).map((f) => ({ ...f, site: s })));
   const warnings = SITES.flatMap((s) => (results[s.id]?.warning ? [`${s.label}: ${results[s.id]?.warning}`] : []));
 
-  const renderList = (items: typeof all) => (
+  const renderList = (items: typeof all, isAccepted = false) => (
     <ul className="divide-y divide-border rounded-md border border-border bg-card">
       {items.map((g) => {
         const id = `${g.site.id}|${g.key}`;
         return (
           <li key={id} className="p-3">
-            <div className="flex items-start gap-3">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 sm:flex sm:items-start">
               <span className="mt-1"><RiskDot severity={g.severity} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{g.site.label} · {CATEGORY_TITLE[g.category]}</p>
@@ -179,9 +197,15 @@ function BrandRiskPage() {
                   )}
                 </div>
               </div>
-              {g.severity !== "green" && (
+              <div className="col-start-2 flex flex-wrap gap-2 sm:shrink-0 sm:flex-col">
+              {!isAccepted && g.severity !== "green" && (
                 <Button size="sm" variant="outline" className="shrink-0" onClick={() => fix(g.site.id, [g])}><ExternalLink className="h-4 w-4" />Åtgärda</Button>
               )}
+              <Button size="sm" variant="outline" disabled={acceptance.isPending || !acceptedQuery.isSuccess}
+                onClick={() => acceptance.mutate({ data: { site: g.site.id, key: g.key, accepted: !isAccepted } })}>
+                {isAccepted ? "Visa igen" : "Acceptera risk"}
+              </Button>
+              </div>
             </div>
           </li>
         );
@@ -207,7 +231,8 @@ function BrandRiskPage() {
       <div className="grid gap-3 md:grid-cols-3">
         {SITES.map((s) => {
           const r = results[s.id];
-          const counts = countBySeverity(r?.groups ?? []);
+          const groups = openRiskGroups(s.id, r?.groups ?? [], accepted);
+          const counts = countBySeverity(groups);
           const verdict = r ? siteVerdict(counts) : null;
           const isRunning = running === s.id;
           return (
@@ -235,7 +260,7 @@ function BrandRiskPage() {
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>{isRunning ? `Kontrollerar… ${progress.done}/${progress.total || "?"}` : r ? `${r.pageCount} sidor · ${timeFmt.format(new Date(r.scannedAt))}` : queued ? "Väntar på tur" : "Inte kontrollerad än"}</span>
                 <span className="flex gap-1.5">
-                  {r && counts.red + counts.yellow > 0 && <Button size="sm" variant="ghost" onClick={() => fix(s.id, r.groups.filter((g) => g.severity !== "green"))}>Åtgärda alla</Button>}
+                  {r && counts.red + counts.yellow > 0 && <Button size="sm" variant="ghost" onClick={() => fix(s.id, groups.filter((g) => g.severity !== "green"))}>Åtgärda alla</Button>}
                   <Button size="sm" variant="outline" disabled={!!running} onClick={() => void start([s.id])}>Kontrollera</Button>
                 </span>
               </div>
@@ -245,6 +270,7 @@ function BrandRiskPage() {
       </div>
 
       {warnings.map((w) => <p key={w} className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">{w}</p>)}
+      {acceptedQuery.isError && <p role="alert" className="text-sm text-destructive">Accepterade risker kunde inte läsas. Inga nya beslut kan sparas just nu.</p>}
       {!anyResult && !running && <p className="text-sm text-muted-foreground">Tryck på Kontrollera alla tre sajter. Det är de publicerade sidorna som granskas, så ändringar syns här först efter publicering.</p>}
 
       {anyResult && (
@@ -263,6 +289,11 @@ function BrandRiskPage() {
             <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-lg font-semibold"><RiskDot severity="green" />Låg risk ({green.length})<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" /></summary>
             {green.length === 0 ? <p className="text-sm text-muted-foreground">Inga fynd.</p> : renderList(green)}
           </details>
+          {acceptedGroups.length > 0 && <details className="space-y-2">
+            <summary className="min-h-11 cursor-pointer text-sm font-medium">Accepterade risker ({acceptedGroups.length})</summary>
+            <p className="text-xs text-muted-foreground">Dolda från översikten, inte åtgärdade på sajten. Du kan visa dem igen här.</p>
+            {renderList(acceptedGroups, true)}
+          </details>}
           {failed.length > 0 && (
             <details className="text-sm">
               <summary className="min-h-11 cursor-pointer font-semibold">Sidor som inte kunde läsas ({failed.length})</summary>
