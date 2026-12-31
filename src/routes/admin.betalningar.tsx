@@ -11,6 +11,7 @@ import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
 import { CouponSettings } from "@/components/admin/CouponSettings";
 import { filterReceiptsByCustomer, listReceiptCustomers, receiptCustomerKey, sumReceipts } from "@/lib/receipt-customer-filter";
+import { compareSubscriptionRenewal, DEFAULT_SUBSCRIPTION_SORT } from "@/lib/subscription-renewal-sort";
 
 export const Route = createFileRoute("/admin/betalningar")({
   head: () => ({ meta: [
@@ -132,7 +133,7 @@ function AdminPayments() {
   const listReceipts = useServerFn(adminListReceipts);
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
-  const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" } | null>(null);
+  const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" }>(DEFAULT_SUBSCRIPTION_SORT);
   const [subFilter, setSubFilter] = useState<SubFilter>("active");
   const [site, setSite] = useAdminSite();
   const { data: rawSubs, isLoading } = useQuery({
@@ -149,14 +150,13 @@ function AdminPayments() {
       cur?.key === key
         ? cur.dir === "asc"
           ? { key, dir: "desc" }
-          : null
+          : DEFAULT_SUBSCRIPTION_SORT
         : { key, dir: "asc" },
     );
   }
 
   const sortedSubs = useMemo(() => {
     const rows = (data ?? []) as SubRow[];
-    if (!subSort) return rows;
     const dir = subSort.dir === "asc" ? 1 : -1;
     const val = (s: SubRow): string | number => {
       switch (subSort.key) {
@@ -170,6 +170,7 @@ function AdminPayments() {
       }
     };
     return [...rows].sort((a, b) => {
+      if (subSort.key === "renewal") return compareSubscriptionRenewal(a.current_period_end, b.current_period_end, subSort.dir);
       const va = val(a);
       const vb = val(b);
       if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
