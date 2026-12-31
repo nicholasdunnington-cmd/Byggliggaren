@@ -18,6 +18,7 @@ import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as ByggdagbokRouteImport } from './routes/byggdagbok'
 import { Route as BygglovStartRouteImport } from './routes/bygglov-start'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as DriftinformationRouteImport } from './routes/driftinformation'
 import { Route as EgenkontrollRestaurangRouteImport } from './routes/egenkontroll-restaurang'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
@@ -250,6 +251,11 @@ const BygglovStartRoute = BygglovStartRouteImport.update({
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
   id: '/digital-personalliggare',
   path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriftinformationRoute = DriftinformationRouteImport.update({
+  id: '/driftinformation',
+  path: '/driftinformation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EgenkontrollRestaurangRoute = EgenkontrollRestaurangRouteImport.update({
@@ -1243,6 +1249,7 @@ export interface FileRoutesByFullPath {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/driftinformation': typeof DriftinformationRoute
   '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1440,6 +1447,7 @@ export interface FileRoutesByTo {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/driftinformation': typeof DriftinformationRoute
   '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1638,6 +1646,7 @@ export interface FileRoutesById {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/driftinformation': typeof DriftinformationRoute
   '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1838,6 +1847,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/driftinformation'
     | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -2035,6 +2045,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/driftinformation'
     | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -2232,6 +2243,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/driftinformation'
     | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -2431,6 +2443,7 @@ export interface RootRouteChildren {
   ByggdagbokRoute: typeof ByggdagbokRoute
   BygglovStartRoute: typeof BygglovStartRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
+  DriftinformationRoute: typeof DriftinformationRoute
   EgenkontrollRestaurangRoute: typeof EgenkontrollRestaurangRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
@@ -2627,6 +2640,13 @@ declare module '@tanstack/react-router' {
       path: '/digital-personalliggare'
       fullPath: '/digital-personalliggare'
       preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/driftinformation': {
+      id: '/driftinformation'
+      path: '/driftinformation'
+      fullPath: '/driftinformation'
+      preLoaderRoute: typeof DriftinformationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/egenkontroll-restaurang': {
@@ -4082,6 +4102,7 @@ const rootRouteChildren: RootRouteChildren = {
   ByggdagbokRoute: ByggdagbokRoute,
   BygglovStartRoute: BygglovStartRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
+  DriftinformationRoute: DriftinformationRoute,
   EgenkontrollRestaurangRoute: EgenkontrollRestaurangRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,

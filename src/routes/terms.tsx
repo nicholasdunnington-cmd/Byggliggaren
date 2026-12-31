@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
@@ -55,7 +55,7 @@ function TermsPage() {
         <BrandedLegal pizza={pizza} loggen={loggen}>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Användarvillkor</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Version {TERMS_VERSION} · Senast uppdaterad {formatTermsDate(TERMS_UPDATED_AT)}
+          Version {construction ? "2026-12-31" : TERMS_VERSION} · Senast uppdaterad {formatTermsDate(construction ? "2026-12-31" : TERMS_UPDATED_AT)}
         </p>
         <p className="mt-4 text-muted-foreground">
           Byggliggaren tillhandahålls av Valverick AB (org.nr 559573-1869). Genom att skapa konto eller använda tjänsten accepterar du dessa användarvillkor.
@@ -180,8 +180,21 @@ function TermsPage() {
         </p>
         <h3 className="mt-5 font-semibold">Underbiträden</h3>
         <p className="mt-2 text-muted-foreground">
-          Kunden godkänner att Valverick AB anlitar underbiträden för drift och lagring, e-post- och SMS-utskick samt betalning. Underbiträden binds av avtal med motsvarande skyldigheter som i detta avsnitt, och Valverick AB ansvarar för dem gentemot kunden. En aktuell förteckning lämnas på begäran. Innan ett nytt underbiträde börjar behandla kundens uppgifter informerar vi om det, och kunden kan då invända eller avsluta tjänsten.
+          Kunden godkänner att Valverick AB anlitar underbiträden för drift och lagring, {construction ? "e-postutskick" : "e-post- och SMS-utskick"} samt betalning. Underbiträden binds av avtal med motsvarande skyldigheter som i detta avsnitt, och Valverick AB ansvarar för dem gentemot kunden. {construction ? <>Den aktuella förteckningen finns öppet nedan, med separat <Link to="/driftinformation" className="underline underline-offset-2">information om drift och lagring</Link>.</> : "En aktuell förteckning lämnas på begäran."} Innan ett nytt underbiträde börjar behandla kundens uppgifter informerar vi om det, och kunden kan då invända eller avsluta tjänsten.
         </p>
+        {construction && <section id="underbitraden" className="mt-5 space-y-4 scroll-mt-24">
+          <h4 className="font-semibold">Förteckning för Byggliggaren · 31 december 2026</h4>
+          <p className="text-muted-foreground">Här anges underbiträden och andra tjänsteleverantörer. En leverantör kan vara självständigt personuppgiftsansvarig för vissa behandlingar; alla nedanstående tjänster är därför inte underbiträden för personalliggaren.</p>
+          <dl className="space-y-4 text-sm">
+            <div className="rounded-lg border border-border p-4"><dt className="font-semibold">Drift, konton, lagring och systemmejl</dt><dd className="mt-1 text-muted-foreground">Leverantör, databasregion och avtalsinformation finns öppet på <Link to="/driftinformation" className="underline underline-offset-2">Information om drift och lagring</Link>.</dd></div>
+            <div className="rounded-lg border border-border p-4"><dt className="font-semibold">Resend (Plus Five Five, Inc.)</dt><dd className="mt-1 text-muted-foreground">Kvittomejl med PDF-bilaga. Behandlar mottagaradress, mejlinnehåll, bilaga och leveransuppgifter. Resends dokumentation anger att kontodata, inklusive mejlmetadata, loggar och API-poster, lagras i USA oavsett sändningsregion. <a href="https://resend.com/docs/dashboard/domains/regions" className="underline">Regioninformation</a> · <a href="https://resend.com/static/documents/resend-dpa-signed.pdf" className="underline">Biträdesavtal</a> · <a href="https://resend.com/legal/subprocessors/" className="underline">Underbiträden</a>.</dd></div>
+            <div className="rounded-lg border border-border p-4"><dt className="font-semibold">Stripe</dt><dd className="mt-1 text-muted-foreground">Betalningar och abonnemang: kund-, fakturerings- och betalningsuppgifter, inte personalliggarens stämplingar. Stripe kan vara både biträde och självständigt ansvarig beroende på behandlingen. Överföringar utanför EU/EES beskrivs i <a href="https://stripe.com/legal/dpa" className="underline">Stripes biträdesavtal</a> och <a href="https://stripe.com/legal/dta" className="underline">överföringsvillkor</a>; tjänsten anges inte som enbart EU-lagring.</dd></div>
+            <div className="rounded-lg border border-border p-4"><dt className="font-semibold">One.com</dt><dd className="mt-1 text-muted-foreground">Vår e-postlåda för support, företagsutskick och svar: adresser och mejlinnehåll. Inte lagring av personalliggaren. Exakt lagringsland för vår e-postlåda är inte verifierat. <a href="https://www.one.com/en-us/legal/dpa/" className="underline">Biträdesavtal</a> · <a href="https://www.one.com/en-us/legal/privacy/" className="underline">Integritetspolicy</a>.</dd></div>
+          </dl>
+          <h4 className="font-semibold">Tjänster som du själv väljer</h4>
+          <p className="text-sm text-muted-foreground">Fortnox och Bokio tar emot tids- och kundunderlag när du aktiverar kopplingen och gör en överföring. Google och Apple används om du väljer deras inloggning. Dessa tjänster omfattas också av sina egna villkor och integritetspolicyer. SMS-länkar öppnar din egen SMS-app; de innebär inte att Byggliggaren anlitar en SMS-leverantör för utskicket.</p>
+          <p className="text-sm text-muted-foreground">Kontakta info@byggliggaren.com för frågor om förteckningen eller invändningar mot ett nytt underbiträde. Mer om besöksstatistik, cookies och övrig behandling finns i <Link to="/gdpr" className="underline underline-offset-2">integritetspolicyn</Link>.</p>
+        </section>}
         <p className="mt-2 text-muted-foreground">
           Om uppgifter behandlas utanför EU/EES sker det endast med stöd av de skyddsåtgärder som GDPR kräver, till exempel EU-kommissionens standardavtalsklausuler.
         </p>

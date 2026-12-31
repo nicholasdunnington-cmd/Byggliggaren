@@ -238,10 +238,11 @@ h2("Checka in")
 steps([("Skanna QR-koden","Öppna kameran i mobilen och rikta den mot QR-koden på skylten. Sidan öppnas direkt i webbläasaren.".replace("webbläasaren","webbläsaren")),
        ("Välj ditt namn","Välj företag och namn i listan. Finns du inte inlagd kan du registrera dig direkt – gärna genom att skanna ID-kort eller pass. Sidan finns på över 20 språk."),
        ("Tryck Checka in","Incheckningen registreras direkt i liggaren med datum och klockslag. Nästa gång är ditt namn förvalt i samma mobil.")],width=CW*0.6,gap=6)
-yA=state["y"]; yB=image(IMG+"i-009.png",M+CW*0.66,y0,CW*0.34,"Incheckningen i mobilen.")
+yA=state["y"]; yB=image(IMG+"i-009.png",M+CW*0.72,y0,CW*0.28,"Incheckningen i mobilen.")
 state["y"]=min(yA,yB)-2
 h2("Checka ut")
 para("Skanna samma QR-kod och tryck Checka ut när du lämnar arbetsplatsen. Glömmer någon att checka ut kan administratören komplettera stämplingen i efterhand med angiven anledning, eller låta stämpelklockan checka ut automatiskt på valda tider.")
+callout("In- och utcheckning utan täckning","Öppna incheckningssidan medan du har täckning. Om nätet försvinner sparas stämplingen i telefonen med tiden då du tryckte. Meddelandet visar att den väntar på att skickas – den syns inte i projektets liggare ännu. När täckningen är tillbaka skickas den automatiskt när sidan är öppen. Behåll den på samma enhet och rensa inte webbläsarens sparade uppgifter innan stämplingen har skickats.")
 callout("Påminnelse om saknade uppgifter","Saknas något – till exempel efternamn eller personnummer – visas en tydlig påminnelse direkt efter godkänd incheckning. Arbetaren kan komplettera där och då, men blockeras aldrig från att checka in eller ut.")
 callout("Arbetsmiljöplan (med dokumenttillägget)","Har projektadmin slagit på kravet öppnar arbetaren planen, kryssar i Jag har läst och tagit del av arbetsmiljöplanen och godkänner innan incheckningen. Det görs en gång per person och planversion.",bar=NAVY)
 callout("Platsbegränsning","Om administratören aktiverat platsbegränsning måste du befinna dig inom det valda avståndet (500 m, 1 km eller 2 km) från arbetsplatsen för att kunna checka in eller ut. Tillåt platsdelning i webbläsaren när sidan frågar.")

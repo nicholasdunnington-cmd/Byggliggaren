@@ -30,7 +30,7 @@ export const Route = createFileRoute("/pris")({
       {
         property: "og:description",
         content:
-          "Ett pris, allt ingår. 299 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem ingår.",
+          "299 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och kopplingar till Fortnox och Bokio ingår.",
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
@@ -68,7 +68,7 @@ export const Route = createFileRoute("/pris")({
           name: "Byggliggaren – elektronisk personalliggare",
           image: `${SITE_ORIGIN}${heroQrCheckin}`,
           description:
-            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
+            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt kopplingar till Fortnox och Bokio.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
           aggregateRating: aggregateRatingJsonLd(),
           review: reviewsJsonLd(),
@@ -185,7 +185,7 @@ export const Route = createFileRoute("/pris")({
               name: "Kan Byggliggaren integreras med löne- eller fakturasystem?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Byggliggaren har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer läggs löpande till.",
+                text: "Ja. Kopplingar till Fortnox och Bokio ingår från Byggliggarens sida. Arbetade timmar kan överföras som underlag för fakturering och lön eller bokföring. Integrationspartnern kan ta ut en egen avgift för sin tjänst eller kopplingen.",
               },
             },
           ],
@@ -247,7 +247,7 @@ function PrisPage() {
                   <Row text="Obegränsat antal företag och underentreprenörer" />
                   <Row text="App och webb – ingen installation krävs" />
                   <Row text="Export till CSV, PDF och Skatteverkets XML" />
-                  <Row text="Integration mot Fortnox – bokföring, fakturering och lön" />
+                  <Row text="Integration mot Fortnox och Bokio – underlag för fakturering, lön och bokföring" />
                   <Row text="Valfri platsloggning vid incheckning" />
                   <Row text="Molnlagring i 2 år enligt lagkravet" />
                   <Row text="Support via e-post" />
@@ -295,8 +295,9 @@ function PrisPage() {
                 Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
               </Card>
               <Card title="Integrationer mot löne- och fakturasystem">
-                Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
-                utan manuell dubbelarbete. Fler integrationer läggs löpande till.
+                Kopplingar till Fortnox och Bokio ingår från Byggliggarens sida. Arbetade timmar kan
+                överföras som underlag för fakturering, lön och bokföring. Integrationspartnern kan
+                ta ut en egen avgift för sin tjänst eller kopplingen.
               </Card>
               <Card title={`${LANGUAGES.length} språk i app och webb`}>
                 Arbetarna checkar in på sitt eget språk. Polska, litauiska, tyska, engelska,
@@ -383,9 +384,9 @@ function PrisPage() {
                 speglar verkligheten.
               </Faq>
               <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
-                Ja. Vi har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och
-                underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
-                läggs löpande till.
+                Ja. Kopplingar till Fortnox och Bokio ingår från Byggliggarens sida. Arbetade timmar
+                kan överföras som underlag för fakturering, lön och bokföring. Integrationspartnern
+                kan ta ut en egen avgift för sin tjänst eller kopplingen.
               </Faq>
               <Faq q="Vad är platsloggning och kostar det extra?">
                 Platsloggning är en valfri funktion där arbetarens geografiska position sparas vid

@@ -1,5 +1,12 @@
 # Roadmap
 
+## Byggliggarens granskningstexter
+- [x] Bokio på prissidan med konsekvent integrationsinformation.
+- [x] In- och utcheckning utan täckning i manual-PDF och granskningstext; 11 sidor och sidlayout kontrollerad.
+- [x] Öppen leverantörslista i villkoren, separat Cloud-information med noindex (bara den sidan).
+- [x] Pris/villkor/Cloud-länk och noindex provade på dator/mobil; Cloud-sida 404 för övriga sajter, Restaurangbokens villkor oförändrade, Cloud-sidan inte i sitemap.
+- [ ] Publicering för att ändringarna ska synas på den riktiga sajten.
+
 ## Årsstämmans roller och ansvarsfrihet
 - [x] Lovisa som ledamot/justerare och Nicholas som VD/suppleant, redigerbara uppgifter och hela perioden i § 9.
 - [x] 21 regeltester godkända; rollval och redigerbar jävsanteckning provade på dator/mobil, två PDF-nedladdningar och båda protokollsidor visuellt granskade utan layoutfel. Inga skarpa sparningar.
