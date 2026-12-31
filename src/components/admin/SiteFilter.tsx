@@ -52,7 +52,7 @@ export function SiteBadge({ value }: { value: string | null | undefined }) {
     ? "bg-foreground text-background"
     : ek
       ? "ha-theme bg-primary text-primary-foreground"
-      : "bg-primary/10 text-primary";
+      : "bg-admin-construction/10 text-admin-construction";
   return (
     <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>
       {restaurant ? "Restaurangboken" : ek ? "Entreprenadkoll" : "Bygg"}
