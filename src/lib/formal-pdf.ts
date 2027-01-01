@@ -16,12 +16,19 @@ export async function createFormalPdf(footer: string) {
   const width = A4[0] - 2 * M;
   let page: PDFPage = doc.addPage(A4);
   let y = A4[1] - M;
+  const numberedPages = new Set<PDFPage>([page]);
+  let numberedSection = true;
 
   const safe = (s: string) => [...(s ?? "")].map((c) => {
     if (c === "\n") return c;
     try { font.encodeText(c); return c; } catch { return c === "\u00a0" || c === "\u202f" ? " " : "?"; }
   }).join("");
-  const newPage = () => { page = doc.addPage(A4); y = A4[1] - M; };
+  const newPage = (options: { numbered?: boolean } = {}) => {
+    if (options.numbered !== undefined) numberedSection = options.numbered;
+    page = doc.addPage(A4);
+    if (numberedSection) numberedPages.add(page);
+    y = A4[1] - M;
+  };
   const need = (h: number) => { if (y - h < M + 24) newPage(); };
   const wrap = (s: string, size: number, w: number, f: PDFFont) => {
     const out: string[] = [];
@@ -121,7 +128,7 @@ export async function createFormalPdf(footer: string) {
       y -= 10;
     },
     async save() {
-      const pages = doc.getPages();
+      const pages = doc.getPages().filter((p) => numberedPages.has(p));
       pages.forEach((p, i) => {
         const label = safe(`${footer}  ·  Sida ${i + 1} (${pages.length})`);
         p.drawText(label, { x: M, y: 30, size: 8, font, color: muted });

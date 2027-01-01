@@ -10,6 +10,13 @@ vi.mock("./formal-pdf", () => ({ createFormalPdf: async () => writer }));
 
 describe("årsredovisningens perioder och balansgrupper", () => {
   beforeEach(() => vi.clearAllMocks());
+  it("behåller fastställelseintyget sist men utanför innehåll och sidnumrering", async () => {
+    await createAnnualReportPdf(defaultAnnualForm(), { year: "2026", current: {}, previous: null, diff: 0 });
+    expect(writer.centered).not.toHaveBeenCalledWith("Fastställelseintyg", 10.5);
+    expect(writer.centered).toHaveBeenCalledWith("Underskrifter", 10.5);
+    expect(writer.newPage).toHaveBeenLastCalledWith({ numbered: false });
+    expect(writer.h1).toHaveBeenLastCalledWith("Fastställelseintyg");
+  });
   it("använder samma avrundade årets resultat i resultat, balans och disposition", async () => {
     await createAnnualReportPdf(defaultAnnualForm(), {
       year: "2026", previous: null, diff: 0,

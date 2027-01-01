@@ -64,7 +64,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   if (draft) { pdf.gap(30); pdf.centered("UTKAST – uppgifter saknas eller behöver kontrolleras", 11, true, "muted"); }
   pdf.gap(90);
   pdf.centered("Innehåll", 11, true);
-  for (const item of ["Förvaltningsberättelse", "Resultaträkning", "Balansräkning", "Noter", "Underskrifter", "Fastställelseintyg"]) pdf.centered(item, 10.5);
+  for (const item of ["Förvaltningsberättelse", "Resultaträkning", "Balansräkning", "Noter", "Underskrifter"]) pdf.centered(item, 10.5);
 
   // ---- Förvaltningsberättelse ----
   pdf.newPage();
@@ -226,7 +226,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   for (const signer of signers.length ? signers : [{ name: "", role: "Styrelseledamot" }]) pdf.signature(signer.name.trim(), annualSignerRole(signer.role));
 
   // ---- Fastställelseintyg ----
-  pdf.newPage();
+  pdf.newPage({ numbered: false });
   pdf.h1("Fastställelseintyg");
   const certSigners = resolveCertSigners(form);
   pdf.p(`${certIntroSubject(certSigners)} i ${COMPANY_NAME} intygar att resultaträkningen och balansräkningen i årsredovisningen har fastställts på årsstämma ${blank(form.agmDate, 12)}.`);
