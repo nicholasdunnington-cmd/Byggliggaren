@@ -2,7 +2,8 @@ import { randomUuid } from "@/lib/random-uuid";
 import { KioskControls } from "@/components/checkin/KioskControls";
 import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
 import { checkinBlock, KIOSK_KEY_RE } from "@/lib/checkin-method";
-import { getPosition, readLocation, type Pos } from "@/lib/checkin-position";
+import { getPosition, getPrecisePosition, readLocation, type Pos } from "@/lib/checkin-position";
+import { surelyWithinRadius, withinLocationRadius } from "@/lib/location-check";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -87,8 +88,8 @@ export const Route = createFileRoute("/checkin/$token")({
 
 
 // Warm up the position in the background (no UI blocking).
-function primeLocation() {
-  void getPosition(15000, 60000);
+function primeLocation(precise: boolean) {
+  void getPosition(15000, 60000, precise);
 }
 
 async function locationPermission(): Promise<PermissionState | null> {
@@ -364,7 +365,8 @@ function Checkin() {
         setLocationNote(t.locationDenied);
         return;
       }
-      primeLocation();
+      // Med platskrav väcks GPS:en redan nu, så den noggranna mätningen går fort vid knapptrycket.
+      primeLocation((project as any).enforce_location === true);
     })();
     return () => { cancelled = true; };
   }, [project?.capture_location, t.locationDenied]);
@@ -400,7 +402,9 @@ function Checkin() {
       const radius = project.location_radius_meters || 500;
       const km = radius >= 1000 ? `${radius / 1000} km` : `${radius} m`;
       setBusy(true);
-      enforced = await getPosition(12000, 60000);
+      const site = project.address_lat && project.address_lng ? { lat: project.address_lat, lng: project.address_lng } : null;
+      // Nymätt position med bästa precision; klart direkt när den säkert ligger innanför.
+      enforced = await getPrecisePosition(site ? (p) => surelyWithinRadius(haversineMeters(p.lat, p.lng, site.lat, site.lng), radius, p.accuracy) : undefined);
       setBusy(false);
       if (!enforced) {
         alert(w.locUnreadable);
@@ -408,7 +412,7 @@ function Checkin() {
       }
       if (project.address_lat && project.address_lng) {
         const distance = haversineMeters(enforced.lat, enforced.lng, project.address_lat, project.address_lng);
-        if (distance > radius) {
+        if (!withinLocationRadius(distance, radius, enforced.accuracy)) {
           alert(fillWorkerText(w.tooFar, { m: Math.round(distance), km }));
           return;
         }

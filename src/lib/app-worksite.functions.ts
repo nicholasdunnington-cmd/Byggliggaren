@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { sameWorkerIdentity } from "./app-worksite";
 import { haversineMeters } from "./location.types";
+import { withinLocationRadius } from "./location-check";
 
 const input = z.object({ sourceToken: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), token: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), employeeId: z.string().uuid() });
 
@@ -37,7 +38,7 @@ export const switchAppWorksite = createServerFn({ method: "POST" })
     const { target, db } = ctx;
     if (target.enforce_location === true && target.address_lat !== null && target.address_lng !== null) {
       if (data.lat === undefined || data.lng === undefined) throw new Error("Tillåt platsåtkomst före byte av arbetsplats.");
-      if (haversineMeters(data.lat, data.lng, target.address_lat, target.address_lng) > (target.location_radius_meters ?? 500)) throw new Error("Du är för långt från den nya arbetsplatsen.");
+      if (!withinLocationRadius(haversineMeters(data.lat, data.lng, target.address_lat, target.address_lng), target.location_radius_meters ?? 500, data.accuracy)) throw new Error("Du är för långt från den nya arbetsplatsen.");
     }
     const { resolvePlan } = await import("./safety-plan.server");
     const { plan } = await resolvePlan(data.token, data.employeeId);

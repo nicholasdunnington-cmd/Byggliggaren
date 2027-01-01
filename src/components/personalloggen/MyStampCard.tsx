@@ -5,7 +5,7 @@ import { Loader2, LogIn, LogOut, TabletSmartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { recordCheckIn } from "@/lib/checkin.functions";
-import { getPosition, readLocation, type Pos } from "@/lib/checkin-position";
+import { getPrecisePosition, readLocation, type Pos } from "@/lib/checkin-position";
 import { getMyStampSites, type MyStampSite } from "@/lib/my-stamp.functions";
 
 const STALE_MS = 16 * 3_600_000;
@@ -35,7 +35,7 @@ export function MyStampCard() {
     try {
       let pos: Pos | null = null;
       if (site.enforceLocation) {
-        pos = await getPosition(12000, 60000);
+        pos = await getPrecisePosition();
         if (!pos) { toast.error("Vi kunde inte läsa din position. Tillåt platsåtkomst och försök igen."); return; }
       } else if (site.captureLocation) {
         pos = await readLocation();

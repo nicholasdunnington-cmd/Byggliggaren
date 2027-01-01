@@ -288,3 +288,7 @@
 # Annual closing
 
 - Annual closing figures come only from the browser-safe `k2-report.ts` (K2 line mapping, VAT settlement and closing postings, tested); both PDFs share `formal-pdf.ts`, and moms/bokslut vouchers are prefilled into the ordinary voucher form, so nothing is posted without review and the VAT report excludes `voucher_type = 'moms'` settlements.
+
+# Location requirement
+
+- The enforced-location verdict lives in browser-safe `location-check.ts` (tested) and is used by the check-in page, the server check-in and the worksite switch, so phone and server never disagree; the phone's reported accuracy counts in the worker's favour, capped by the radius and a fixed maximum, and enforced checks read a fresh high-accuracy fix via `getPrecisePosition` (coarse fresh fix as fallback) so indoor GPS loss does not block attendance.

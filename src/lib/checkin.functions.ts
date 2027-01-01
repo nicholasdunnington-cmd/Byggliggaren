@@ -3,6 +3,7 @@ import { ownerContactLine } from "@/lib/account-contact";
 import { cleanCardNumber, requiresCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { createServerFn } from "@tanstack/react-start";
 import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
+import { withinLocationRadius } from "@/lib/location-check";
 import { checkinBlock, KIOSK_KEY_RE, projectCheckinMethod } from "@/lib/checkin-method";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
@@ -223,7 +224,8 @@ export const recordCheckIn = createServerFn({ method: "POST" })
         );
       }
       const distance = haversineMeters(data.lat, data.lng, project.address_lat, project.address_lng);
-      if (distance > radius) {
+      // Samma regel som i mobilen: telefonens felmarginal räknas personen till godo, med tak.
+      if (!withinLocationRadius(distance, radius, data.accuracy)) {
         const km = radius >= 1000 ? `${radius / 1000} km` : `${radius} m`;
         throw new Error(
           `Du är för långt från arbetsplatsen (ca ${Math.round(distance)} m). In- och utcheckning kan bara göras inom ${km} från arbetsplatsen. / You are too far from the site (about ${Math.round(distance)} m). Check-in and check-out are only allowed within ${km} of the site.`,
