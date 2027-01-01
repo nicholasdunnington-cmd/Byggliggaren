@@ -1224,3 +1224,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Öppna sidor: ingen puls på startknappar, faktarutor utan ikoner, ingen ortsrad/tom etikett över foton, lugnt priskort
 - [x] Inloggat läge: heldragna tomrutor, kantiga stegsiffror, lister utan oskärpa, pil i stället för blixt på Aktivera
 - [x] Provat i 1280/393/320 px; Pizzaregistret och Restaurangboken oförändrade. Stegsiffrorna i Kom igång inte sedda på skärm (guiden dold på testprojektet)
+
+## Bokföring: nytt år efter arkivering (2027-01-01)
+- [x] Resultat & balans räknar balanskonton ackumulerat, så 2027 visar ingående balanser; 2026 visar verkligt resultat trots bokslutsverifikatet
+- [x] Verifikatlistan förväljer öppet år; arkiverade år märkta i årsväljaren
+- [x] 4 tester godkända och kontrollräknat mot riktiga bokföringen (19 647,25 kr, balanserar); inte sett i inloggat läge

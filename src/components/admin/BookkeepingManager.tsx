@@ -30,6 +30,7 @@ import { BankImport, type BankPrefill } from "@/components/admin/BankImport";
 import { buildQuickPosting, defaultQuickVat, recurringPostingChoices, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
 import { AnnualClosing, type ClosingPrefill } from "@/components/admin/AnnualClosing";
 import { VOUCHER_TYPES, vatSettlementLines, voucherTypeLabel, type VoucherType } from "@/lib/k2-report";
+import { defaultVoucherYear, yearStatement } from "@/lib/ledger-statement";
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
 
@@ -88,7 +89,7 @@ function todayIso() {
 export function BookkeepingManager() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [voucherYear, setVoucherYear] = useState("all");
+  const [pickedVoucherYear, setVoucherYear] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<"all" | VoucherType>("all");
   const [voucherType, setVoucherType] = useState<VoucherType>("lopande");
   const [editType, setEditType] = useState<VoucherType>("lopande");
@@ -189,6 +190,19 @@ export function BookkeepingManager() {
   const vouchers = vouchersQ.data ?? [];
   const allLines = linesQ.data ?? [];
 
+  // Samma nyckel och urval som Årsbokslut, så att arkiverade år läses en gång.
+  const archivesQ = useQuery({ queryKey: ["bk-year-archives"], queryFn: async () => {
+    const { data, error } = await supabase.from("bookkeeping_year_archives").select("fiscal_year,archive_id,status,storage_path,archived_at,manifest").order("fiscal_year", { ascending: false });
+    if (error) throw error;
+    return data;
+  } });
+  const archivedYears = useMemo(
+    () => (archivesQ.data ?? []).filter((a) => a.status === "archived").map((a) => Number(a.fiscal_year)),
+    [archivesQ.data],
+  );
+  const isArchivedYear = (y: string) => archivedYears.includes(Number(y));
+  const voucherYear = pickedVoucherYear ?? defaultVoucherYear(new Date().getFullYear(), archivedYears);
+
   const linesByVoucher = useMemo(() => {
     const m = new Map<string, VoucherLine[]>();
     for (const l of allLines) {
@@ -247,49 +261,8 @@ export function BookkeepingManager() {
     return Array.from(years).sort().reverse();
   }, [vouchers]);
 
-  // Resultat- och balansräkning för valt räkenskapsår
-  const report = useMemo(() => {
-    const voucherYear = new Map(vouchers.map((v) => [v.id, v.voucher_date.slice(0, 4)]));
-    const accByNr = new Map(accounts.map((a) => [a.account_number, a]));
-    const sums = new Map<string, number>(); // saldo debet-kredit inom året
-    for (const l of allLines) {
-      if (voucherYear.get(l.voucher_id) !== reportYear) continue;
-      const cur = sums.get(l.account_number) ?? 0;
-      sums.set(l.account_number, cur + Number(l.debit || 0) - Number(l.credit || 0));
-    }
-    const group = (types: string[], signFlip: boolean) =>
-      Array.from(sums.entries())
-        .filter(([nr]) => types.includes(accByNr.get(nr)?.account_type ?? ""))
-        .map(([nr, saldo]) => ({
-          account_number: nr,
-          name: accByNr.get(nr)?.name ?? "",
-          amount: signFlip ? -saldo : saldo,
-        }))
-        .filter((r) => Math.abs(r.amount) >= 0.005)
-        .sort((a, b) => a.account_number.localeCompare(b.account_number));
-
-    const revenue = group(["revenue"], true);
-    const expense = group(["expense"], false);
-    const assets = group(["asset"], false);
-    const liabilities = group(["liability"], true);
-    const equity = group(["equity"], true);
-
-    const sum = (rows: { amount: number }[]) => rows.reduce((s, r) => s + r.amount, 0);
-    const revenueTotal = sum(revenue);
-    const expenseTotal = sum(expense);
-    const result = revenueTotal - expenseTotal;
-    const assetsTotal = sum(assets);
-    const liabilitiesTotal = sum(liabilities);
-    const equityTotal = sum(equity);
-    const equitySideTotal = liabilitiesTotal + equityTotal + result;
-
-    return {
-      revenue, expense, assets, liabilities, equity,
-      revenueTotal, expenseTotal, result,
-      assetsTotal, liabilitiesTotal, equityTotal, equitySideTotal,
-      diff: assetsTotal - equitySideTotal,
-    };
-  }, [allLines, vouchers, accounts, reportYear]);
+  // Resultaträkning för valt år; balansräkning ackumulerad till årets slut (ingående balanser ingår)
+  const report = useMemo(() => yearStatement(allLines, vouchers, accounts, reportYear), [allLines, vouchers, accounts, reportYear]);
 
   // ---- Momsrapport (Skatteverkets momsdeklaration) ----
   const quarterOptions = useMemo(() => {
@@ -927,7 +900,7 @@ export function BookkeepingManager() {
                 </div>
                 <Select value={voucherYear} onValueChange={setVoucherYear}>
                   <SelectTrigger aria-label="Verifikatens år"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="all">Alla år</SelectItem>{yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                  <SelectContent><SelectItem value="all">Alla år</SelectItem>{yearOptions.map((y) => <SelectItem key={y} value={y}>{isArchivedYear(y) ? `${y} (arkiverat)` : y}</SelectItem>)}</SelectContent>
                 </Select>
                 <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
                   <SelectTrigger aria-label="Typ av verifikat"><SelectValue /></SelectTrigger>
@@ -940,7 +913,9 @@ export function BookkeepingManager() {
               {loading ? (
                 <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
               ) : !filteredVouchers.length ? (
-                <p className="py-6 text-center text-muted-foreground">Inga verifikat hittades</p>
+                <p className="py-6 text-center text-muted-foreground">
+                  {voucherYear !== "all" && !search.trim() && typeFilter === "all" ? `Inga verifikat för ${voucherYear} ännu. Tidigare år finns i årsväljaren.` : "Inga verifikat hittades"}
+                </p>
               ) : (
                 <div className="space-y-2">
                   {filteredVouchers.map((v) => {
@@ -1636,6 +1611,7 @@ export function BookkeepingManager() {
                 {/* Balansräkning */}
                 <div className="space-y-2">
                   <h3 className="text-sm font-semibold">Balansräkning per {reportYear}-12-31</h3>
+                  <p className="text-xs text-muted-foreground">Ingående balanser från tidigare år ingår.</p>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <tbody>
@@ -1659,11 +1635,16 @@ export function BookkeepingManager() {
                             <td className="py-1 text-right">{money(r.amount)}</td>
                           </tr>
                         ))}
-                        <tr className="border-t border-border/60">
+                        {report.unbookedResult !== 0 && <tr className="border-t border-border/60">
                           <td className="py-1 font-mono w-16">–</td>
-                          <td className="py-1">Årets resultat</td>
-                          <td className="py-1 text-right">{money(report.result)}</td>
-                        </tr>
+                          <td className="py-1">Årets resultat, ej omfört</td>
+                          <td className="py-1 text-right">{money(report.unbookedResult)}</td>
+                        </tr>}
+                        {report.earlierUnbookedResult !== 0 && <tr className="border-t border-border/60">
+                          <td className="py-1 font-mono w-16">–</td>
+                          <td className="py-1">Tidigare års resultat, ej omfört</td>
+                          <td className="py-1 text-right">{money(report.earlierUnbookedResult)}</td>
+                        </tr>}
                         <tr className="border-t border-border font-medium">
                           <td className="py-1.5" colSpan={2}>Summa eget kapital och skulder</td>
                           <td className="py-1.5 text-right">{money(report.equitySideTotal)}</td>
