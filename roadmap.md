@@ -2,7 +2,8 @@
 
 ## Årsbokslut efter arkiverat år
 - [x] Förvalt år hoppar över arkiverade år; manuellt årval finns kvar.
-- [ ] Regeltester och kontroll av årval i den körande vyn.
+- [x] 25 regeltester godkända och senaste kodkontroll OK; Cloud bekräftar att 2026 är arkiverat.
+- [ ] Inloggad kontroll av årval: tillfällig testsession kunde inte återställas i webbläsaren. Publicering och kontroll i Nicholas inloggade vy återstår.
 
 ## Årsstämmoprotokollets öresavrundning
 - [x] Årets resultat och balanserat resultat visas på egna rader enligt årsredovisningen; avrundningen anges som inkluderad, inte en extra resultatpost.
