@@ -5,7 +5,7 @@
 """
 import asyncio, json, shutil, sys, urllib.request
 from pathlib import Path
-from playwright.async_api import async_playwright
+from playwright.async_api import async_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = Path("/tmp/rbmanual")
@@ -26,9 +26,10 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(headless=True)
         pg = await b.new_page(viewport={"width": 794, "height": 1123}, device_scale_factor=2)
-        await pg.goto((WORK / "manual.html").as_uri(), wait_until="networkidle")
+        await pg.goto((WORK / "manual.html").as_uri(), wait_until="load")
+        await expect(pg.get_by_role("heading", name="Arbetade timmar, OB och löneunderlag", exact=True)).to_be_attached()
         await pg.evaluate("document.fonts.ready")
-        await pg.wait_for_timeout(500)
+        await pg.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth > 0)")
         if PREVIEW:
             (WORK / "preview").mkdir(exist_ok=True)
             pages = pg.locator("section.page")

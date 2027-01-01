@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangbokens granskningstexter
+- [x] Handbok: ett abonnemang per ställe, rätt OB-fönster och nattillägg, filbaserat löneunderlag.
+- [x] Öppen leverantörslista och separat driftinformation med noindex; Byggliggarens innehåll bevarat.
+- [x] PDF: 10 sidor visuellt granskade, inga nya överlappningar. Webb provad på dator/mobil för båda sajterna; 32 OB-/abonnemangstester och kodkontroll godkända.
+- [ ] Publicering och App Store-text väntar på Nicholas; färdigt textförslag finns i docs/restaurant-app-store/butikstext.md.
+
 ## Årsbokslut efter arkiverat år
 - [x] Förvalt år hoppar över arkiverade år; manuellt årval finns kvar.
 - [x] 25 regeltester godkända och senaste kodkontroll OK; Cloud bekräftar att 2026 är arkiverat.
