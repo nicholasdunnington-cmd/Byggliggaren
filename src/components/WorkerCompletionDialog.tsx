@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { FormDialogContent } from '@/components/FormDialogContent';
 import { IdScanDialog } from '@/components/IdScanDialog';
-import { ScanLine } from 'lucide-react';
+import { Check, ScanLine } from 'lucide-react';
+import { getSiteBrand } from '@/lib/site-brand';
 import { DICTS, type Lang } from '@/lib/checkin-i18n';
 import { idScanDict } from '@/lib/id-scan-i18n';
 import { workerDict } from '@/lib/worker-i18n';
@@ -15,6 +16,7 @@ import { workerDict } from '@/lib/worker-i18n';
 export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose }: { token: string; employeeId: string; info: { name: string; identityMissing: boolean; missing: string[] }; lang: string; onClose: () => void }) {
   const sv = lang === 'sv';
   const w = workerDict(lang);
+  const site = getSiteBrand();
   const base = (DICTS as Record<string, (typeof DICTS)[Lang] | undefined>)[lang] ?? DICTS.sv;
   const [name, setName] = useState(info.name);
   const [identity, setIdentity] = useState('');
@@ -33,11 +35,13 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
   }, [recordReminder, token, employeeId]);
   return <>
     <Dialog open={!scan} onOpenChange={open => { if (!open) onClose(); }}>
-      <FormDialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{saved === 'applied' ? (w.savedTitle) : saved ? (w.submittedTitle) : (w.completeTitle)}</DialogTitle>
+      <FormDialogContent data-site={site} className={`worker-completion checkin-controls max-w-md max-h-[90dvh] overflow-y-auto rounded-md ${site === 'personalloggen' ? 'theme-loggen' : ''}`}>
+        <DialogHeader className="gap-2 text-start">
+          {saved && <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary"><Check className="h-6 w-6" /></span>}
+          <DialogTitle className="leading-tight">{saved === 'applied' ? (w.savedTitle) : saved ? (w.submittedTitle) : (w.completeTitle)}</DialogTitle>
           <DialogDescription>{saved === 'applied' ? (w.savedBody) : saved ? (w.reviewPendingBody) : (w.completeBody)}</DialogDescription>
         </DialogHeader>
-        {saved ? <DialogFooter><Button className="w-full" onClick={onClose}>{w.close}</Button></DialogFooter> : <form className="space-y-4" onSubmit={async e => {
+        {saved ? <DialogFooter><Button className="w-full min-h-11 rounded-md shadow-none" onClick={onClose}>{w.close}</Button></DialogFooter> : <form className="space-y-4" onSubmit={async e => {
           e.preventDefault(); setBusy(true); setError('');
           try { const r = await submit({ data: { token, employeeId, name, identity: info.identityMissing ? identity : '' } }); setIdentity(''); setSaved(r.applied ? 'applied' : 'review'); }
           catch (e) { setError(sv && e instanceof Error ? e.message : w.couldNotSave); }
