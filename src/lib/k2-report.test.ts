@@ -62,6 +62,17 @@ describe("K2-siffror ur huvudboken", () => {
     expect(defaultClosingYear([], 2027)).toBe("2026");
   });
 
+  it("förväljer 2027 när 2026 är arkiverat, även utan nya verifikat", () => {
+    expect(defaultClosingYear(vouchers, 2027, [2026])).toBe("2027");
+    expect(defaultClosingYear([...vouchers, { id: "new", voucher_date: "2027-01-01" }], 2027, [2026])).toBe("2027");
+    expect(defaultClosingYear([], 2027, [2026])).toBe("2027");
+  });
+
+  it("behåller ett oarkiverat avslutat år och hoppar över samtliga arkiverade år", () => {
+    expect(defaultClosingYear(vouchers, 2028, [2025, 2027])).toBe("2026");
+    expect(defaultClosingYear(vouchers, 2028, [2026, 2027])).toBe("2028");
+  });
+
   it("ger resultat och en balansräkning som går ihop utan bokslutsverifikat", () => {
     const year = ledgerYear(vouchers, lines, "2026");
     const totals = k2Totals(year.leaves);

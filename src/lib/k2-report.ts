@@ -29,12 +29,15 @@ export const voucherTypeLabel = (type: string | null | undefined) =>
   VOUCHER_TYPES.find((t) => t.value === type)?.short ?? "Löpande";
 
 export type LedgerVoucher = { id: string; voucher_date: string; voucher_type?: string | null };
-/** Senaste avslutade året med bokföring; ett pågående år förväljs bara om äldre bokföring saknas. */
-export function defaultClosingYear(vouchers: LedgerVoucher[], currentYear: number): string {
+/** Senaste oarkiverade avslutade året med bokföring, annars innevarande öppna år. */
+export function defaultClosingYear(vouchers: LedgerVoucher[], currentYear: number, archivedYears: number[] = []): string {
+  const archived = new Set(archivedYears);
   const years = [...new Set(vouchers.map((v) => Number(v.voucher_date.slice(0, 4))))]
-    .filter((year) => Number.isInteger(year) && year <= currentYear)
+    .filter((year) => Number.isInteger(year) && year <= currentYear && !archived.has(year))
     .sort((a, b) => b - a);
-  return String(years.find((year) => year < currentYear) ?? years[0] ?? currentYear - 1);
+  let fallback = archived.size ? currentYear : currentYear - 1;
+  while (archived.has(fallback)) fallback++;
+  return String(years.find((year) => year < currentYear) ?? years[0] ?? fallback);
 }
 export type LedgerLine = { voucher_id: string; account_number: string; debit: number | string; credit: number | string };
 export type PostingLine = { account_number: string; debit: string; credit: string };

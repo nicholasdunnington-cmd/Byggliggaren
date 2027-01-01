@@ -57,13 +57,21 @@ function Section({ title, hint, children, open }: { title: string; hint?: string
 /** Årsbokslut: bokslutsverifikat, K2-årsredovisning och årsstämmoprotokoll för valt räkenskapsår. */
 export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props) {
   const qc = useQueryClient();
-  const [year, setYear] = useState(() => defaultClosingYear(vouchers, new Date().getFullYear()));
+  const [selectedYear, setYear] = useState<string | null>(null);
+  const archivesQ = useQuery({ queryKey: ["bk-year-archives"], queryFn: async () => {
+    const { data, error } = await supabase.from("bookkeeping_year_archives").select("fiscal_year,archive_id,status,storage_path,archived_at,manifest").order("fiscal_year", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  } });
+  const year = selectedYear ?? defaultClosingYear(vouchers, new Date().getFullYear(),
+    (archivesQ.data ?? []).filter((a) => a.status === "archived").map((a) => a.fiscal_year));
   const [form, setForm] = useState<AnnualForm>(defaultAnnualForm);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<"report" | "minutes" | null>(null);
 
   const savedQ = useQuery({
     queryKey: ["bk-annual-report", year],
+    enabled: archivesQ.isSuccess,
     queryFn: async () => {
       const { data, error } = await supabase.from("bookkeeping_annual_reports").select("data").eq("fiscal_year", year).maybeSingle();
       if (error) throw error;
@@ -132,6 +140,9 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
     return [...groups.entries()];
   }, []);
 
+  if (archivesQ.isPending) return <p className="text-sm text-muted-foreground">Läser räkenskapsår …</p>;
+  if (archivesQ.isError) return <div className="space-y-2"><p className="text-sm text-destructive">Årsarkiven kunde inte läsas.</p><Button variant="outline" onClick={() => void archivesQ.refetch()}>Försök igen</Button></div>;
+
   return (
     <div className="space-y-4">
       <AnnualArchive key={year} year={year} form={form} />
@@ -147,7 +158,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
             <Field label="Räkenskapsår" className="w-[150px]">
               <Select value={year} onValueChange={setYear}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                <SelectContent>{[...new Set([...yearOptions, year])].sort((a, b) => Number(b) - Number(a)).map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
             <span className="mb-2 text-sm text-muted-foreground">{period.label}</span>

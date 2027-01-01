@@ -1,5 +1,9 @@
 # Roadmap
 
+## Årsbokslut efter arkiverat år
+- [x] Förvalt år hoppar över arkiverade år; manuellt årval finns kvar.
+- [ ] Regeltester och kontroll av årval i den körande vyn.
+
 ## Årsstämmoprotokollets öresavrundning
 - [x] Årets resultat och balanserat resultat visas på egna rader enligt årsredovisningen; avrundningen anges som inkluderad, inte en extra resultatpost.
 - [x] 33 regeltester godkända; tvåsidig prov-PDF visuellt granskad. Beslutstexten hålls samman över sidbrytning. Provuppgifter sparades inte i bokföringen.
