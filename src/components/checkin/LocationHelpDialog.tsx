@@ -5,6 +5,7 @@ import { LOCATION_HELP } from "@/lib/location-help-i18n";
 import type { Lang } from "@/lib/checkin-i18n";
 import type { PositionFailure } from "@/lib/checkin-position";
 import { useAppMode } from "@/lib/app-mode";
+import { MapPin } from "lucide-react";
 
 export function LocationHelpDialog({ reason, lang, restaurant = false, onClose, onRetry }: {
   reason: PositionFailure | null; lang: Lang; restaurant?: boolean; onClose: () => void; onRetry: () => void;
@@ -13,25 +14,39 @@ export function LocationHelpDialog({ reason, lang, restaurant = false, onClose, 
   const { native } = useAppMode();
   useEffect(() => { setPhone(/Android/i.test(navigator.userAgent) ? "android" : "ios"); }, []);
   const [denied, unavailable, ios, android, permission, web, signal, retry, close] = LOCATION_HELP[lang];
+  const steps = (
+    <>
+      <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
+        <Button className="h-auto min-h-11 whitespace-normal shadow-none transition-none" variant={phone === "ios" ? "default" : "ghost"} aria-pressed={phone === "ios"} onClick={() => setPhone("ios")}>iPhone / iPad</Button>
+        <Button className="h-auto min-h-11 whitespace-normal shadow-none transition-none" variant={phone === "android" ? "default" : "ghost"} aria-pressed={phone === "android"} onClick={() => setPhone("android")}>Android</Button>
+      </div>
+      <ol className="space-y-3 text-sm leading-relaxed">
+        {[phone === "ios" ? ios : android, permission, ...(!native ? [web] : [])].map((step, index) => (
+          <li key={index} className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3">
+            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded-sm bg-muted text-xs font-semibold text-foreground">{index + 1}</span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
   return (
     <Dialog open={reason !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent dir={lang === "ar" ? "rtl" : "ltr"} className={`${restaurant ? "theme-loggen" : ""} max-h-[85dvh] overflow-y-auto rounded-md [overflow-wrap:anywhere] [&>*]:min-w-0 [&>[data-slot=dialog-close]]:hidden`}>
-        <DialogHeader>
-          <DialogTitle>{reason === "denied" ? denied : unavailable}</DialogTitle>
-          <DialogDescription>{reason === "denied" ? denied + "." : signal}</DialogDescription>
+      <DialogContent aria-describedby={reason === "denied" ? undefined : "location-help-description"} data-site={restaurant ? "personalloggen" : "byggliggaren"} dir={lang === "ar" ? "rtl" : "ltr"} className={`location-help ${restaurant ? "theme-loggen" : ""} max-h-[85dvh] overflow-y-auto rounded-md [overflow-wrap:anywhere] [&>*]:min-w-0 [&>[data-slot=dialog-close]]:hidden`}>
+        <DialogHeader className="gap-2 text-start">
+          <MapPin aria-hidden="true" className="h-6 w-6 text-primary" />
+          <DialogTitle className="text-xl leading-tight">{reason === "denied" ? denied : unavailable}</DialogTitle>
+          {reason !== "denied" && <DialogDescription id="location-help-description" className="leading-relaxed">{signal}</DialogDescription>}
         </DialogHeader>
-        <div className="flex gap-2">
-          <Button variant={phone === "ios" ? "default" : "outline"} aria-pressed={phone === "ios"} onClick={() => setPhone("ios")}>iPhone / iPad</Button>
-          <Button variant={phone === "android" ? "default" : "outline"} aria-pressed={phone === "android"} onClick={() => setPhone("android")}>Android</Button>
-        </div>
-        <ol className="list-decimal space-y-3 ps-5 text-sm leading-relaxed">
-          <li>{phone === "ios" ? ios : android}</li>
-          <li>{permission}</li>
-          {!native && <li>{web}</li>}
-        </ol>
-        <div className="grid grid-cols-2 gap-2">
-          <Button className="h-auto min-h-11 whitespace-normal" variant="outline" onClick={onClose}>{close}</Button>
-          <Button className="h-auto min-h-11 whitespace-normal" onClick={onRetry}>{retry}</Button>
+        {reason === "denied" ? steps : (
+          <details className="rounded-md border p-3">
+            <summary className="cursor-pointer text-sm font-medium">{denied}</summary>
+            <div className="mt-3 grid gap-4">{steps}</div>
+          </details>
+        )}
+        <div className="grid grid-cols-2 gap-2 border-t pt-4">
+          <Button className="h-auto min-h-11 whitespace-normal shadow-none" variant="ghost" onClick={onClose}>{close}</Button>
+          <Button className="h-auto min-h-11 whitespace-normal shadow-none" onClick={onRetry}>{retry}</Button>
         </div>
       </DialogContent>
     </Dialog>

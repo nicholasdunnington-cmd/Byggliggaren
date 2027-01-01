@@ -595,6 +595,18 @@ button.ek-nav-item { width: 100%; }
 .restaurant-checkin-icon { background: var(--secondary); color: var(--restaurant-sage-ink); }
 .restaurant-checkin-register { color: var(--restaurant-sage-ink); }
 
+/* Platsguiden ligger i en portal: välj sidans färger här utan att ändra övriga knappar. */
+.location-help[data-site="byggliggaren"] {
+  --primary: oklch(0.55 0.15 45);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: var(--primary);
+}
+.location-help.theme-loggen[data-site="personalloggen"] {
+  --primary: oklch(0.32 0.06 160);
+  --primary-foreground: oklch(0.98 0.005 85);
+  --ring: var(--primary);
+}
+
 @media print {
   @page { margin: 1.5cm; }
   body { background: white !important; color: black !important; }
