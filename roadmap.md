@@ -1242,3 +1242,7 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Resultat & balans räknar balanskonton ackumulerat, så 2027 visar ingående balanser; 2026 visar verkligt resultat trots bokslutsverifikatet
 - [x] Verifikatlistan förväljer öppet år; arkiverade år märkta i årsväljaren
 - [x] 4 tester godkända och kontrollräknat mot riktiga bokföringen (19 647,25 kr, balanserar); inte sett i inloggat läge
+
+## Incheckning: projektbyte och personval (2027-01-01)
+- [x] Direkt QR-skanning och kompakt personval i appen, bibehållen surfplatta
+- [x] Tre regeltester och mobil-/datorprov av personval och QR-navigation; nya texter på 22 språk. Språkgranskning fann kvarvarande undantag, bland annat arbetsmiljöplanens hjälpruta.

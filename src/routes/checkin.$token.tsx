@@ -1,6 +1,10 @@
 import { randomUuid } from "@/lib/random-uuid";
 import { KioskControls } from "@/components/checkin/KioskControls";
 import { LocationHelpDialog } from "@/components/checkin/LocationHelpDialog";
+import { CheckinPersonPicker } from "@/components/checkin/CheckinPersonPicker";
+import { QrScanButton } from "@/components/QrScanButton";
+import { LOGIN_DICTS } from "@/lib/login-i18n";
+import { PERSONAL_CHECKIN_TEXT, rememberedPerson } from "@/lib/checkin-personal";
 import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
 import { checkinBlock, KIOSK_KEY_RE } from "@/lib/checkin-method";
 import { getPosition, getPrecisePosition, readLocation, type Pos, type PositionFailure } from "@/lib/checkin-position";
@@ -260,9 +264,11 @@ function Checkin() {
 
   // Remember last user on this device, per project
   useEffect(() => {
-    if (!project || kiosk) return;
-    const stored = window.localStorage.getItem(`checkin-default:${project.id}`);
-    if (stored) setEmployeeId(stored);
+    if (!project) return;
+    try {
+      const stored = window.localStorage.getItem(`checkin-default:${project.id}`);
+      setEmployeeId(rememberedPerson(stored, employees.map((e) => e.id), kiosk));
+    } catch { setEmployeeId(""); }
   }, [project?.id, kiosk]);
 
   // Self-registration state
@@ -344,7 +350,7 @@ function Checkin() {
       setRegOpen(false);
       resetReg();
     } catch (e: any) {
-      alert(e?.message ?? t.couldNotRegister);
+      alert(t.couldNotRegister);
     } finally {
       setRegBusy(false);
     }
@@ -499,7 +505,7 @@ function Checkin() {
         }
       }
     } catch (e: any) {
-      alert(e?.message ?? "Fel");
+      alert(w.couldNotSave);
     } finally {
       setBusy(false);
     }
@@ -694,6 +700,14 @@ function Checkin() {
       </header>
 
       <main className="flex-1 flex flex-col p-4 max-w-md mx-auto w-full">
+        {!kiosk && !isPizza && <QrScanButton
+          className="mb-4 h-11! rounded-md! border border-border bg-card! text-primary! shadow-none! hover:bg-muted!"
+          label={PERSONAL_CHECKIN_TEXT[lang].scan}
+          dialogTitle={LOGIN_DICTS[lang].scanDialogTitle}
+          aimHint={LOGIN_DICTS[lang].scanAimHint}
+          cameraError={LOGIN_DICTS[lang].scanCameraError}
+          lang={lang}
+        />}
         {isLoggen && (
           <section className="restaurant-checkin-venue mb-5 rounded-lg border border-border bg-card px-4 py-3 text-center">
             <p className="restaurant-checkin-eyebrow">{t.staffLog}</p>
@@ -707,17 +721,8 @@ function Checkin() {
           </section>
         )}
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-2">{t.selectName}</label>
-          <Select value={employeeId} onValueChange={setEmployeeId}>
-            <SelectTrigger className={`h-12 text-base${isLoggen ? " bg-card" : ""}`}><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
-            <SelectContent className="checkin-controls rounded-md">
-              {employees?.length ? employees.map((e: any) => (
-                <SelectItem key={e.id} value={e.id} className="text-base py-3">
-                  {e.name} {e.role ? <span className="text-muted-foreground">· {e.role}</span> : null}
-                </SelectItem>
-              )) : <div className="px-3 py-2 text-sm text-muted-foreground">{t.noEmployees}</div>}
-            </SelectContent>
-          </Select>
+          <CheckinPersonPicker key={token} employees={employees} value={employeeId} onChange={setEmployeeId}
+            personal={nativeApp && !isPizza} restaurant={isLoggen} lang={lang} />
           <Button variant={isLoggen ? "outline" : "link"}
             type="button"
             onClick={() => setRegOpen(true)}
