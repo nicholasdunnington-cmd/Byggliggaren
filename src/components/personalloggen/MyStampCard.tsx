@@ -4,8 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, LogIn, LogOut, TabletSmartphone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LocationHelpDialog } from "@/components/checkin/LocationHelpDialog";
+import { detectLang, type Lang } from "@/lib/checkin-i18n";
 import { recordCheckIn } from "@/lib/checkin.functions";
-import { getPrecisePosition, readLocation, type Pos } from "@/lib/checkin-position";
+import { getPrecisePosition, readLocation, type Pos, type PositionFailure } from "@/lib/checkin-position";
 import { getMyStampSites, type MyStampSite } from "@/lib/my-stamp.functions";
 
 const STALE_MS = 16 * 3_600_000;
@@ -23,6 +25,9 @@ export function MyStampCard() {
   const record = useServerFn(recordCheckIn);
   const { data: sites } = useQuery({ queryKey: ["my-stamp-sites"], queryFn: () => load(), refetchInterval: 60000 });
   const [busy, setBusy] = useState<string | null>(null);
+  const [lang, setLang] = useState<Lang>("sv");
+  const [locationHelp, setLocationHelp] = useState<{ reason: PositionFailure; site: MyStampSite; type: "in" | "out" } | null>(null);
+  useEffect(() => { setLang(detectLang()); }, []);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000);
@@ -35,8 +40,9 @@ export function MyStampCard() {
     try {
       let pos: Pos | null = null;
       if (site.enforceLocation) {
-        pos = await getPrecisePosition();
-        if (!pos) { toast.error("Vi kunde inte läsa din position. Tillåt platsåtkomst och försök igen."); return; }
+        let reason: PositionFailure = "unavailable";
+        pos = await getPrecisePosition(undefined, (failure) => { reason = failure; });
+        if (!pos) { setLocationHelp({ reason, site, type }); return; }
       } else if (site.captureLocation) {
         pos = await readLocation();
       }
@@ -53,6 +59,9 @@ export function MyStampCard() {
   if (!sites?.length) return null;
   return (
     <section aria-label="In- och utcheckning" className="restaurant-checkin checkin-controls space-y-2">
+      <LocationHelpDialog reason={locationHelp?.reason ?? null} lang={lang} restaurant
+        onClose={() => setLocationHelp(null)}
+        onRetry={() => { if (!locationHelp) return; const { site, type } = locationHelp; setLocationHelp(null); void stamp(site, type); }} />
       {sites.map((site) => {
         const isIn = site.last?.type === "in";
         const stale = isIn && now - Date.parse(site.last!.ts) > STALE_MS;

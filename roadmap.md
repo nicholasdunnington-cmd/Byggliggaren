@@ -1,5 +1,11 @@
 # Roadmap
 
+## Hjälp vid nekad platsåtkomst
+- [x] Delad hjälpruta i QR-incheckning och Mina pass med telefonanpassade steg och Försök igen.
+- [x] Nekad åtkomst skiljs från utebliven position; platskraven bevarade, 22 språk.
+- [x] 13 regeltester och kodkontroll godkända; isolerat webbläsarprov av hjälpruta, språk, stängning, retry och appguide vid 1280/393/320 px.
+- [ ] Verkliga telefoninställningar och full incheckning på fysisk telefon samt publicering väntar på Nicholas.
+
 ## Restaurangbokens granskningstexter
 - [x] Handbok: ett abonnemang per ställe, rätt OB-fönster och nattillägg, filbaserat löneunderlag.
 - [x] Öppen leverantörslista och separat driftinformation med noindex; Byggliggarens innehåll bevarat.

@@ -2,6 +2,7 @@
 import { LOCATION_GOOD_ACCURACY_METERS } from "./location-check";
 
 export type Pos = { lat: number; lng: number; accuracy: number };
+export type PositionFailure = "denied" | "unavailable";
 
 // Cache the last known position so the check-in button never has to wait for GPS.
 let cachedPos: { pos: Pos; at: number } | null = null;
@@ -10,9 +11,10 @@ function toPos(pos: GeolocationPosition): Pos {
   return { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy };
 }
 
-export function getPosition(timeout: number, maximumAge: number, highAccuracy = false): Promise<Pos | null> {
+export function getPosition(timeout: number, maximumAge: number, highAccuracy = false, onFailure?: (reason: PositionFailure) => void): Promise<Pos | null> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
+      onFailure?.("unavailable");
       resolve(null);
       return;
     }
@@ -20,6 +22,7 @@ export function getPosition(timeout: number, maximumAge: number, highAccuracy = 
     const finish = (p: Pos | null) => {
       if (settled) return;
       settled = true;
+      if (!p) onFailure?.("unavailable");
       resolve(p);
     };
     navigator.geolocation.getCurrentPosition(
@@ -28,7 +31,7 @@ export function getPosition(timeout: number, maximumAge: number, highAccuracy = 
         cachedPos = { pos: p, at: Date.now() };
         finish(p);
       },
-      () => finish(null),
+      (err) => { if (!settled && err.code === 1) { onFailure?.("denied"); settled = true; resolve(null); } else finish(null); },
       { enableHighAccuracy: highAccuracy, timeout, maximumAge },
     );
     // Hard cap so a hanging GPS request never blocks the UI.
@@ -59,9 +62,10 @@ const PRECISE_FALLBACK_MS = 6000;
  * telefonen ingen GPS-kontakt (t.ex. inomhus) används en nymätt grövre
  * position i stället, hellre än att stoppa personen helt.
  */
-export function getPrecisePosition(enough?: (p: Pos) => boolean): Promise<Pos | null> {
+export function getPrecisePosition(enough?: (p: Pos) => boolean, onFailure?: (reason: PositionFailure) => void): Promise<Pos | null> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
+      onFailure?.("unavailable");
       resolve(null);
       return;
     }
@@ -87,7 +91,7 @@ export function getPrecisePosition(enough?: (p: Pos) => boolean): Promise<Pos | 
       if (settled) return;
       stop();
       if (best) { finish(best); return; }
-      void getPosition(PRECISE_FALLBACK_MS, 0).then(finish);
+      void getPosition(PRECISE_FALLBACK_MS, 0, false, onFailure).then(finish);
     };
     try {
       watchId = geo.watchPosition(
@@ -97,7 +101,7 @@ export function getPrecisePosition(enough?: (p: Pos) => boolean): Promise<Pos | 
         },
         (err) => {
           // Nekad platsåtkomst går inte att vänta bort.
-          if (err.code === err.PERMISSION_DENIED) finish(null);
+          if (err.code === err.PERMISSION_DENIED) { if (!settled) onFailure?.("denied"); finish(null); }
           else fallback();
         },
         { enableHighAccuracy: true, timeout: PRECISE_WAIT_MS, maximumAge: 0 },

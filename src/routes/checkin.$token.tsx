@@ -1,8 +1,9 @@
 import { randomUuid } from "@/lib/random-uuid";
 import { KioskControls } from "@/components/checkin/KioskControls";
+import { LocationHelpDialog } from "@/components/checkin/LocationHelpDialog";
 import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
 import { checkinBlock, KIOSK_KEY_RE } from "@/lib/checkin-method";
-import { getPosition, getPrecisePosition, readLocation, type Pos } from "@/lib/checkin-position";
+import { getPosition, getPrecisePosition, readLocation, type Pos, type PositionFailure } from "@/lib/checkin-position";
 import { surelyWithinRadius, withinLocationRadius } from "@/lib/location-check";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -221,6 +222,7 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [showTip, setShowTip] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [locationHelp, setLocationHelp] = useState<{ reason: PositionFailure; type: "in" | "out" } | null>(null);
 
   // Live clock shown in the header.
   const [now, setNow] = useState<Date | null>(null);
@@ -404,10 +406,11 @@ function Checkin() {
       setBusy(true);
       const site = project.address_lat && project.address_lng ? { lat: project.address_lat, lng: project.address_lng } : null;
       // Nymätt position med bästa precision; klart direkt när den säkert ligger innanför.
-      enforced = await getPrecisePosition(site ? (p) => surelyWithinRadius(haversineMeters(p.lat, p.lng, site.lat, site.lng), radius, p.accuracy) : undefined);
+      let reason: PositionFailure = "unavailable";
+      enforced = await getPrecisePosition(site ? (p) => surelyWithinRadius(haversineMeters(p.lat, p.lng, site.lat, site.lng), radius, p.accuracy) : undefined, (failure) => { reason = failure; });
       setBusy(false);
       if (!enforced) {
-        alert(w.locUnreadable);
+        setLocationHelp({ reason, type });
         return;
       }
       if (project.address_lat && project.address_lng) {
@@ -973,6 +976,9 @@ function Checkin() {
         <Link to="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</Link>
       </footer>
 
+      <LocationHelpDialog reason={locationHelp?.reason ?? null} lang={lang} restaurant={isLoggen}
+        onClose={() => setLocationHelp(null)}
+        onRetry={() => { if (!locationHelp) return; const type = locationHelp.type; setLocationHelp(null); void act(type); }} />
       <ReviewPrompt
         eligible={!!reviewCheck?.eligible && !nativeApp && !kiosk}
         storageKey={`review-prompt:worker:${employeeId}`}
