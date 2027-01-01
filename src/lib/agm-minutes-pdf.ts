@@ -65,8 +65,20 @@ export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigur
 
   item("Fastställande av resultaträkning och balansräkning", "Stämman beslutade att fastställa resultaträkningen och balansräkningen så som de tagits in i årsredovisningen.");
 
-  item("Dispositioner beträffande bolagets resultat",
-    `Stämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag i förvaltningsberättelsen. Till förfogande stående medel, ${formatKr(available)} kr (balanserat resultat ${formatKr(current["balanserat"] ?? 0)} kr och årets resultat ${formatKr(totals.aretsResultat)} kr), disponeras så att ${dividend ? `${formatKr(dividend)} kr delas ut till aktieägarna och ` : ""}${formatKr(available - dividend)} kr överförs i ny räkning.`);
+  item("Dispositioner beträffande bolagets resultat");
+  pdf.table(
+    [{ width: w - 130 }, { width: 130, align: "right" }],
+    [
+      { cells: ["Balanserat resultat", formatKr(current["balanserat"] ?? 0)] },
+      { cells: ["Årets resultat", formatKr(totals.aretsResultat)] },
+      { cells: ["Summa", formatKr(available)], bold: true, ruleAbove: true },
+    ],
+    ["Resultat enligt årsredovisningen", "Kr"],
+  );
+  const rounding = current["oresavrundning"] ?? 0;
+  if (rounding) pdf.p(`Årets resultat inkluderar öresavrundning med ${formatKr(rounding)} kr enligt årsredovisningen. Avrundningen påverkar inte bokförda belopp.`);
+  pdf.keep(85);
+  pdf.p(`Stämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag i förvaltningsberättelsen. Till förfogande stående medel, ${formatKr(available)} kr (balanserat resultat ${formatKr(current["balanserat"] ?? 0)} kr och årets resultat ${formatKr(totals.aretsResultat)} kr), disponeras så att ${dividend ? `${formatKr(dividend)} kr delas ut till aktieägarna och ` : ""}${formatKr(available - dividend)} kr överförs i ny räkning.`);
 
   item("Ansvarsfrihet", dischargeDecisionText(form, year),
     form.dischargeCeo && form.ceo.trim() ? `Verkställande direktör under räkenskapsåret: ${form.ceo.trim()}.` : "",

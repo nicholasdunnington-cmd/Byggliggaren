@@ -1,5 +1,10 @@
 # Roadmap
 
+## Årsstämmoprotokollets öresavrundning
+- [x] Årets resultat och balanserat resultat visas på egna rader enligt årsredovisningen; avrundningen anges som inkluderad, inte en extra resultatpost.
+- [x] 33 regeltester godkända; tvåsidig prov-PDF visuellt granskad. Beslutstexten hålls samman över sidbrytning. Provuppgifter sparades inte i bokföringen.
+- [ ] Publicering och nytt protokoll från Nicholas.
+
 ## Fastställelseintyg utan sidnumrering
 - [x] Intyget ligger sist i samma PDF men utanför innehållsförteckning och rapportens sidantal.
 - [x] 31 tester godkända; nedladdad PDF kontrollerad: fem numrerade rapportsidor, intyget onumrerat och saknas i innehållsförteckningen. Intyget visuellt granskat.
