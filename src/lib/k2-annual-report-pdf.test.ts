@@ -10,6 +10,20 @@ vi.mock("./formal-pdf", () => ({ createFormalPdf: async () => writer }));
 
 describe("årsredovisningens perioder och balansgrupper", () => {
   beforeEach(() => vi.clearAllMocks());
+  it("använder samma avrundade årets resultat i resultat, balans och disposition", async () => {
+    await createAnnualReportPdf(defaultAnnualForm(), {
+      year: "2026", previous: null, diff: 0,
+      current: { nettoomsattning: 32000, ovrigaExterna: -44497, oresavrundning: 1,
+        balanserat: 0, aktiekapital: 25000, forutbetalda: 971, kassaBank: 18677, ovrigaSkulder: 7144 },
+    });
+    const rows = writer.table.mock.calls.flatMap(([, rows]) => rows);
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["Öresavrundning", "", "1"] }));
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["ÅRETS RESULTAT", "", "-12 496"] }));
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["Årets resultat", "", "-12 496"] }));
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["Årets resultat", "-12 496"] }));
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["Balanserat resultat", "0"] }));
+    expect(rows).toContainEqual(expect.objectContaining({ cells: ["SUMMA EGET KAPITAL OCH SKULDER", "", "19 648"] }));
+  });
   it("skriver första årets fulla period samt 730 kr under fordringar med egen bankdelsumma", async () => {
     await createAnnualReportPdf(defaultAnnualForm(), { year: "2026", current: { forutbetalda: 730, kassaBank: 2340 }, previous: null, diff: 0 });
     expect(writer.table.mock.calls.some(([, , header]) => header?.includes("2026-02-19 –\n2026-12-31"))).toBe(true);

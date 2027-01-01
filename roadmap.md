@@ -1,5 +1,11 @@
 # Roadmap
 
+## Första årets öresavrundning
+- [x] Avrundningsdifferensen hör till årets resultat i 2026 års helkronorsrapport, inte till balanserat resultat; bokföringen behåller örena.
+- [x] Årsbokslut förväljer senaste avslutade året med bokföring.
+- [x] 26 regeltester godkända; verklig 2026-PDF nedladdad utan skarp sparning, samma resultat i alla tre delar och balanssidor visuellt granskade. Årsval provat på dator/mobil.
+- [ ] Publicering och ny PDF från Nicholas; bokförda belopp oförändrade.
+
 ## Årsredovisningens uppställning och intyg
 - [x] Full räkenskapsperiod i resultaträkningen, balansgrupper med delsummor, VD utan suppleant i underskrift, kopieintyg och punkt i frivilliga noter.
 - [x] 25 regeltester godkända; första årets sex PDF-sidor samt jämförelseårets resultat/balans visuellt kontrollerade. Periodrubriker ryms på två rader och tom Not-kolumn utelämnas. Formulärets anvisningar provade på dator/mobil utan sparning.

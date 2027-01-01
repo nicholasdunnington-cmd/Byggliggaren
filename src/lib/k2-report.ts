@@ -29,6 +29,13 @@ export const voucherTypeLabel = (type: string | null | undefined) =>
   VOUCHER_TYPES.find((t) => t.value === type)?.short ?? "Löpande";
 
 export type LedgerVoucher = { id: string; voucher_date: string; voucher_type?: string | null };
+/** Senaste avslutade året med bokföring; ett pågående år förväljs bara om äldre bokföring saknas. */
+export function defaultClosingYear(vouchers: LedgerVoucher[], currentYear: number): string {
+  const years = [...new Set(vouchers.map((v) => Number(v.voucher_date.slice(0, 4))))]
+    .filter((year) => Number.isInteger(year) && year <= currentYear)
+    .sort((a, b) => b - a);
+  return String(years.find((year) => year < currentYear) ?? years[0] ?? currentYear - 1);
+}
 export type LedgerLine = { voucher_id: string; account_number: string; debit: number | string; credit: number | string };
 export type PostingLine = { account_number: string; debit: string; credit: string };
 
@@ -134,7 +141,7 @@ export function k2Totals(l: K2Leaves) {
   const finansiella = sumOf(l, RR_FINANCIAL);
   const efterFinansiella = rorelseresultat + finansiella;
   const foreSkatt = efterFinansiella + pick(l, RR_DISPOSITIONS.key);
-  const aretsResultat = foreSkatt + pick(l, RR_TAX.key);
+  const aretsResultat = foreSkatt + pick(l, RR_TAX.key) + pick(l, "oresavrundning");
   const anlaggning = sumOf(l, BS_FIXED);
   const omsattning = sumOf(l, BS_CURRENT);
   const tillgangar = anlaggning + omsattning;
@@ -208,6 +215,13 @@ export function ledgerYear(vouchers: LedgerVoucher[], lines: LedgerLine[], year:
   leaves["balanserat"] = Math.abs(diff) < 0.5
     ? rounded.tillgangar - rounded.egetKapitalOchSkulder
     : Math.round(freeBookedRaw + resultAllYearsRaw - resultRaw);
+  if (year === FIRST_FISCAL_YEAR && Math.abs(diff) < 0.005) {
+    // Första årets verkliga balanserade kapital hålls skilt från rapportens avrundning.
+    // Bara helkronorsrapporten justeras; resultatRaw och bokslutsverifikat behåller örena.
+    leaves["balanserat"] = Math.round(freeBookedRaw + resultAllYearsRaw - resultRaw);
+    const firstYearTotals = k2Totals(leaves);
+    leaves["oresavrundning"] = firstYearTotals.tillgangar - firstYearTotals.egetKapitalOchSkulder;
+  }
 
   const bookedTax = sumRanges(inYear, [[8900, 8989]]);
   return {

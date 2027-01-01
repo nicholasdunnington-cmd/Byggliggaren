@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   annualEventsText, annualReportMissing, annualSignerRole, certIntroSubject, currentAssetGroups, defaultAnnualForm, dischargeDecisionText, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
-  parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
+  defaultClosingYear, parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
 const vouchers = [
@@ -33,6 +33,35 @@ const lines = [
 ];
 
 describe("K2-siffror ur huvudboken", () => {
+  it("lägger första årets avrundningskrona på årets resultat utan att ändra bokförda ören", () => {
+    const v = [{ id: "closed", voucher_date: "2026-12-31" }];
+    const l = [
+      line("closed", "1790", 970.67, 0), line("closed", "1931", 6339.44, 0),
+      line("closed", "1941", 12337.14, 0), line("closed", "2081", 0, 25000),
+      line("closed", "2650", 0, 7143.91), line("closed", "3001", 0, 32000),
+      line("closed", "6540", 44496.66, 0), line("closed", "8999", 0, 12496.66),
+      line("closed", "2099", 12496.66, 0),
+    ];
+    const year = ledgerYear(v, l, "2026");
+    expect(year.leaves["balanserat"]).toBe(0);
+    expect(year.leaves["oresavrundning"]).toBe(1);
+    expect(k2Totals(year.leaves).aretsResultat).toBe(-12496);
+    expect(k2Totals(year.leaves).tillgangar).toBe(19648);
+    expect(k2Totals(year.leaves).egetKapitalOchSkulder).toBe(19648);
+    expect(year.resultRaw).toBeCloseTo(-12496.66);
+    expect(year.bookedResult).toBeCloseTo(-12496.66);
+    expect(equityChanges(year.leaves, null).at(-1)).toMatchObject({ balanserat: 0, arets: -12496 });
+    const broken = ledgerYear(v, [...l, line("closed", "6540", 1, 0)], "2026");
+    expect(broken.diff).toBeCloseTo(1);
+    expect(broken.leaves["oresavrundning"]).toBeUndefined();
+  });
+
+  it("förväljer 2026 vid årsskiftet även om 2027 redan har ett verifikat", () => {
+    expect(defaultClosingYear([...vouchers, { id: "new", voucher_date: "2027-01-01" }], 2027)).toBe("2026");
+    expect(defaultClosingYear([{ id: "new", voucher_date: "2027-01-01" }], 2027)).toBe("2027");
+    expect(defaultClosingYear([], 2027)).toBe("2026");
+  });
+
   it("ger resultat och en balansräkning som går ihop utan bokslutsverifikat", () => {
     const year = ledgerYear(vouchers, lines, "2026");
     const totals = k2Totals(year.leaves);

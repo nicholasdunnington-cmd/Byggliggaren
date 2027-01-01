@@ -145,6 +145,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
     ...leaf(RR_DISPOSITIONS),
     { ...total("Resultat före skatt", cur.foreSkatt, prev?.foreSkatt), gapAbove: 6 },
     ...leaf(RR_TAX, { always: true }),
+    ...leaf({ key: "oresavrundning", label: "Öresavrundning" }),
     { ...total("ÅRETS RESULTAT", cur.aretsResultat, prev?.aretsResultat), gapAbove: 6 },
   ], rrHeader);
 

@@ -15,7 +15,7 @@ import { deliverFile } from "@/lib/app-share";
 import { AnnualArchive } from "./AnnualArchive";
 import {
   COMPANY_NAME, MANUAL_PREV_FIELDS, annualReportMissing, defaultAnnualForm, fiscalYearPeriod, formatKr, k2Totals, ledgerYear,
-  manualPrevLeaves, minutesMissing, parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines,
+  defaultClosingYear, manualPrevLeaves, minutesMissing, parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines,
   type AnnualFigures, type AnnualForm, type LedgerLine, type LedgerVoucher, type PostingLine, type VoucherType,
 } from "@/lib/k2-report";
 
@@ -57,7 +57,7 @@ function Section({ title, hint, children, open }: { title: string; hint?: string
 /** Årsbokslut: bokslutsverifikat, K2-årsredovisning och årsstämmoprotokoll för valt räkenskapsår. */
 export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props) {
   const qc = useQueryClient();
-  const [year, setYear] = useState(() => yearOptions.find((y) => Number(y) <= new Date().getFullYear()) ?? String(new Date().getFullYear()));
+  const [year, setYear] = useState(() => defaultClosingYear(vouchers, new Date().getFullYear()));
   const [form, setForm] = useState<AnnualForm>(defaultAnnualForm);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<"report" | "minutes" | null>(null);
