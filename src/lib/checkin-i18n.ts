@@ -184,9 +184,9 @@ const sv = {
   couldNotRegister: "Kunde inte registrera",
   projectInactiveRegister: "Projektet är inte aktivt – be projektansvarig aktivera det innan du kan registrera dig.",
   language: "Språk",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Platsen sparas vid incheckning",
+  locationDenied: "Platsåtkomst nekad – incheckningen sparades ändå",
+  locationError: "Kunde inte hämta platsen – incheckningen sparades ändå",
   idReminder: "Ha alltid ID-handlingar tillgängliga för eventuell kontroll från Skatteverket.",
 };
 
@@ -228,9 +228,9 @@ const no = {
   couldNotRegister: "Kunne ikke registrere",
   projectInactiveRegister: "Prosjektet er ikke aktivt – be prosjektlederen aktivere det før du kan registrere deg.",
   language: "Språk",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Posisjonen lagres ved innsjekking",
+  locationDenied: "Posisjonstilgang avslått – innsjekkingen ble lagret likevel",
+  locationError: "Kunne ikke hente posisjonen – innsjekkingen ble lagret likevel",
   idReminder: "Ha alltid legitimasjon tilgjengelig ved eventuell kontroll fra Skatteetaten.",
 };
 
@@ -272,9 +272,9 @@ const da = {
   couldNotRegister: "Kunne ikke registrere",
   projectInactiveRegister: "Projektet er ikke aktivt – bed projektlederen om at aktivere det, før du kan registrere dig.",
   language: "Sprog",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Placeringen gemmes ved indtjekning",
+  locationDenied: "Adgang til placering afvist – indtjekningen blev gemt alligevel",
+  locationError: "Kunne ikke hente placeringen – indtjekningen blev gemt alligevel",
   idReminder: "Hav altid ID-papirer tilgængelige ved eventuel kontrol fra Skat.",
 };
 
@@ -316,9 +316,9 @@ const de = {
   couldNotRegister: "Registrierung fehlgeschlagen",
   projectInactiveRegister: "Das Projekt ist nicht aktiv – bitte den Projektleiter, es zu aktivieren, bevor du dich registrieren kannst.",
   language: "Sprache",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Der Standort wird beim Einchecken gespeichert",
+  locationDenied: "Standortzugriff verweigert – Check-in trotzdem gespeichert",
+  locationError: "Standort konnte nicht ermittelt werden – Check-in trotzdem gespeichert",
   idReminder: "Halten Sie Ihre Ausweispapiere für Kontrollen durch das Finanzamt bereit.",
 };
 
@@ -360,9 +360,9 @@ const fr = {
   couldNotRegister: "Impossible d'enregistrer",
   projectInactiveRegister: "Le projet n'est pas actif – demande au chef de projet de l'activer avant de t'enregistrer.",
   language: "Langue",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "La position est enregistrée lors du pointage",
+  locationDenied: "Accès à la position refusé – pointage enregistré quand même",
+  locationError: "Position introuvable – pointage enregistré quand même",
   idReminder: "Gardez toujours vos pièces d'identité disponibles en cas de contrôle du fisc.",
 };
 
@@ -404,9 +404,9 @@ const es = {
   couldNotRegister: "No se pudo registrar",
   projectInactiveRegister: "El proyecto no está activo – pide al responsable del proyecto que lo active antes de registrarte.",
   language: "Idioma",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "La ubicación se guarda al fichar",
+  locationDenied: "Acceso a la ubicación denegado: el fichaje se guardó igualmente",
+  locationError: "No se pudo obtener la ubicación: el fichaje se guardó igualmente",
   idReminder: "Ten siempre a mano los documentos de identidad por si Hacienda realiza una inspección.",
 };
 
@@ -448,9 +448,9 @@ const pt = {
   couldNotRegister: "Não foi possível registar",
   projectInactiveRegister: "O projeto não está ativo – pede ao responsável do projeto para o ativar antes de te registares.",
   language: "Idioma",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "A localização é guardada ao registar a entrada",
+  locationDenied: "Acesso à localização recusado – o registo foi guardado na mesma",
+  locationError: "Não foi possível obter a localização – o registo foi guardado na mesma",
   idReminder: "Tenha sempre os documentos de identidade disponíveis em caso de inspeção da autoridade fiscal.",
 };
 
@@ -492,9 +492,9 @@ const ru = {
   couldNotRegister: "Не удалось зарегистрировать",
   projectInactiveRegister: "Проект не активен – попроси руководителя активировать его перед регистрацией.",
   language: "Язык",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Местоположение сохраняется при отметке",
+  locationDenied: "Доступ к местоположению запрещён – отметка всё равно сохранена",
+  locationError: "Не удалось определить местоположение – отметка всё равно сохранена",
   idReminder: "Всегда имейте при себе документы, удостоверяющие личность, на случай проверки налоговой.",
 };
 
@@ -536,9 +536,9 @@ const pl = {
   couldNotRegister: "Nie udało się zarejestrować",
   projectInactiveRegister: "Projekt nie jest aktywny – poproś kierownika projektu o aktywację przed rejestracją.",
   language: "Język",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Lokalizacja jest zapisywana przy meldowaniu",
+  locationDenied: "Odmowa dostępu do lokalizacji – zameldowanie i tak zapisano",
+  locationError: "Nie udało się pobrać lokalizacji – zameldowanie i tak zapisano",
   idReminder: "Miej zawsze przy sobie dokumenty tożsamości na wypadek kontroli urzędu skarbowego.",
 };
 
@@ -580,9 +580,9 @@ const hu = {
   couldNotRegister: "Sikertelen regisztráció",
   projectInactiveRegister: "A projekt nem aktív – kérd meg a projektvezetőt, hogy aktiválja, mielőtt regisztrálsz.",
   language: "Nyelv",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "A helyadatot bejelentkezéskor mentjük",
+  locationDenied: "A helyhozzáférés megtagadva – a bejelentkezést így is mentettük",
+  locationError: "A helyadatot nem sikerült lekérni – a bejelentkezést így is mentettük",
   idReminder: "Mindig legyenek kéznél a személyazonosító iratok az adóhivatali ellenőrzés esetére.",
 };
 
@@ -624,9 +624,9 @@ const it = {
   couldNotRegister: "Impossibile registrare",
   projectInactiveRegister: "Il progetto non è attivo – chiedi al responsabile del progetto di attivarlo prima di registrarti.",
   language: "Lingua",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "La posizione viene salvata al check-in",
+  locationDenied: "Accesso alla posizione negato – check-in salvato comunque",
+  locationError: "Impossibile rilevare la posizione – check-in salvato comunque",
   idReminder: "Tieni sempre a portata di mano i documenti d'identità in caso di controllo del fisco.",
 };
 
@@ -668,9 +668,9 @@ const et = {
   couldNotRegister: "Registreerimine ebaõnnestus",
   projectInactiveRegister: "Projekt ei ole aktiivne – palu projektijuhil see enne registreerimist aktiveerida.",
   language: "Keel",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Asukoht salvestatakse sisseregistreerimisel",
+  locationDenied: "Asukohale juurdepääs keelatud – sisseregistreerimine salvestati siiski",
+  locationError: "Asukohta ei õnnestunud tuvastada – sisseregistreerimine salvestati siiski",
   idReminder: "Hoidke alati isikut tõendavad dokumendid käepärast maksuameti kontrolli puhuks.",
 };
 
@@ -712,9 +712,9 @@ const lv = {
   couldNotRegister: "Neizdevās reģistrēt",
   projectInactiveRegister: "Projekts nav aktīvs – lūdz projekta vadītājam to aktivizēt pirms reģistrēšanās.",
   language: "Valoda",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Atrašanās vieta tiek saglabāta reģistrējoties",
+  locationDenied: "Piekļuve atrašanās vietai liegta – reģistrācija tomēr saglabāta",
+  locationError: "Neizdevās noteikt atrašanās vietu – reģistrācija tomēr saglabāta",
   idReminder: "Vienmēr turiet personas apliecinošos dokumentus pie rokas VID kontroles gadījumā.",
 };
 
@@ -756,9 +756,9 @@ const lt = {
   couldNotRegister: "Nepavyko užregistruoti",
   projectInactiveRegister: "Projektas neaktyvus – paprašyk projekto vadovo jį suaktyvinti prieš registruojantis.",
   language: "Kalba",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Vieta išsaugoma registruojantis",
+  locationDenied: "Prieiga prie vietos atmesta – registracija vis tiek išsaugota",
+  locationError: "Nepavyko nustatyti vietos – registracija vis tiek išsaugota",
   idReminder: "Visada turėkite asmens tapatybės dokumentus, jei mokesčių inspekcija tikrins.",
 };
 
@@ -800,9 +800,9 @@ const hr = {
   couldNotRegister: "Nije moguće registrirati",
   projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Lokacija se sprema pri prijavi dolaska",
+  locationDenied: "Pristup lokaciji odbijen – prijava je ipak spremljena",
+  locationError: "Lokacija se nije mogla dohvatiti – prijava je ipak spremljena",
   idReminder: "Uvijek imajte osobne iskaznice pri ruci u slučaju kontrole porezne uprave.",
 };
 
@@ -844,9 +844,9 @@ const bs = {
   couldNotRegister: "Nije moguće registrovati",
   projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Lokacija se čuva pri prijavi dolaska",
+  locationDenied: "Pristup lokaciji odbijen – prijava je ipak sačuvana",
+  locationError: "Lokacija se nije mogla preuzeti – prijava je ipak sačuvana",
   idReminder: "Uvijek imajte lične iskaznice pri ruci u slučaju kontrole porezne uprave.",
 };
 
@@ -888,9 +888,9 @@ const ar = {
   couldNotRegister: "تعذر التسجيل",
   projectInactiveRegister: "المشروع غير نشط – اطلب من مدير المشروع تفعيله قبل التسجيل.",
   language: "اللغة",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "يُحفظ الموقع عند تسجيل الحضور",
+  locationDenied: "تم رفض الوصول إلى الموقع – حُفظ تسجيل الحضور على أي حال",
+  locationError: "تعذّر تحديد الموقع – حُفظ تسجيل الحضور على أي حال",
   idReminder: "احتفظ دائمًا ببطاقة الهوية متاحة في حال تفتيش مصلحة الضرائب.",
 };
 
@@ -932,9 +932,9 @@ const tr = {
   couldNotRegister: "Kayıt yapılamadı",
   projectInactiveRegister: "Proje aktif değil – kayıt olmadan önce proje yöneticisinden aktif etmesini iste.",
   language: "Dil",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Konum, giriş yapılırken kaydedilir",
+  locationDenied: "Konum erişimi reddedildi – giriş yine de kaydedildi",
+  locationError: "Konum alınamadı – giriş yine de kaydedildi",
   idReminder: "Vergi dairesi kontrolü ihtimaline karşı kimlik belgelerinizi her zaman yanınızda bulundurun.",
 };
 
@@ -976,9 +976,9 @@ const uk = {
   couldNotRegister: "Не вдалося зареєструвати",
   projectInactiveRegister: "Проєкт не активний – попроси керівника активувати його перед реєстрацією.",
   language: "Мова",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Місцезнаходження зберігається під час відмітки",
+  locationDenied: "Доступ до місцезнаходження заборонено – відмітку все одно збережено",
+  locationError: "Не вдалося визначити місцезнаходження – відмітку все одно збережено",
   idReminder: "Завжди мати при собі документи, що посвідчують особу, на випадок перевірки податкової.",
 };
 
@@ -1020,9 +1020,9 @@ const el = {
   couldNotRegister: "Αδυναμία εγγραφής",
   projectInactiveRegister: "Το έργο δεν είναι ενεργό – ζήτησε από τον υπεύθυνο έργου να το ενεργοποιήσει πριν εγγραφείς.",
   language: "Γλώσσα",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Η τοποθεσία αποθηκεύεται κατά το check-in",
+  locationDenied: "Η πρόσβαση στην τοποθεσία απορρίφθηκε – το check-in αποθηκεύτηκε ούτως ή άλλως",
+  locationError: "Δεν ήταν δυνατή η λήψη της τοποθεσίας – το check-in αποθηκεύτηκε ούτως ή άλλως",
   idReminder: "Να έχετε πάντα διαθέσιμα ταυτότητα σε περίπτωση ελέγχου από την εφορία.",
 };
 
@@ -1064,9 +1064,9 @@ const be = {
   couldNotRegister: "Не атрымалася зарэгістраваць",
   projectInactiveRegister: "Праект не актыўны – папрасі кіраўніка праекта актываваць яго перад рэгістрацыяй.",
   language: "Мова",
-  locationNote: "Location is saved when checking in",
-  locationDenied: "Location access denied – check-in saved anyway",
-  locationError: "Could not fetch location – check-in saved anyway",
+  locationNote: "Месцазнаходжанне захоўваецца пры адзнацы",
+  locationDenied: "Доступ да месцазнаходжання забаронены – адзнака ўсё роўна захавана",
+  locationError: "Не ўдалося вызначыць месцазнаходжанне – адзнака ўсё роўна захавана",
   idReminder: "Заўсёды майце пры сабе дакументы, што засведчваюць асобу, на выпадак праверкі падатковай.",
 };
 

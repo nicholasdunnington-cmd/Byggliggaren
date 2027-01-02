@@ -36,6 +36,7 @@ import { FormDialogContent } from "@/components/FormDialogContent";
 import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, ClipboardCheck, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
 import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { fillWorkerText, workerDict } from "@/lib/worker-i18n";
+import { workerPagesDict } from "@/lib/worker-pages-i18n";
 import { idScanDict } from "@/lib/id-scan-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -177,6 +178,9 @@ function Checkin() {
 
   const t = DICTS[lang];
   const w = workerDict(lang);
+  const p = workerPagesDict(lang);
+  // Swedish keeps the one-line look; longer translations may wrap instead of spilling out of the button.
+  const pillClass = `w-full max-w-[260px] rounded-md!${lang === "sv" ? "" : " whitespace-normal!"}`;
   const isPizza = getSiteBrand() === "pizza";
   const isLoggen = getSiteBrand() === "personalloggen";
   const headerHidden = useHideOnScroll();
@@ -644,7 +648,7 @@ function Checkin() {
 
   return (
     <div className={`${isLoggen ? "theme-loggen restaurant-checkin " : ""}checkin-controls min-h-screen flex flex-col bg-background text-foreground`}>
-      {kiosk && <KioskControls />}
+      {kiosk && <KioskControls lang={lang} />}
       <header className={`${isLoggen ? "restaurant-checkin-header px-4 py-2" : "border-b border-border px-4 py-2"}${isPizza ? "" : ` sticky top-[var(--app-safe-top,0px)] z-30 transition-[translate] duration-200${isLoggen ? "" : " bg-background"}${headerHidden ? " -translate-y-full" : ""}`}`}>
         <div className="mx-auto w-full max-w-md">
         <div className="flex min-h-11 items-center justify-between gap-2">
@@ -700,7 +704,7 @@ function Checkin() {
       </header>
 
       <main className="flex-1 flex flex-col p-4 max-w-md mx-auto w-full">
-        {!kiosk && !isPizza && <QrScanButton
+        {!kiosk && isLoggen && <QrScanButton
           className="mb-4 h-11! rounded-md! border border-border bg-card! text-primary! shadow-none! hover:bg-muted!"
           label={PERSONAL_CHECKIN_TEXT[lang].scan}
           dialogTitle={LOGIN_DICTS[lang].scanDialogTitle}
@@ -768,7 +772,7 @@ function Checkin() {
         {completion && <WorkerCompletionDialog key={completion.employeeId} token={token} employeeId={completion.employeeId} info={completion} lang={lang} onClose={() => setCompletion(null)} />}
         {pendingPlan && <SafetyPlanGate key={`${pendingPlan.employeeId}:${pendingPlan.version}`} token={token}
           employeeId={pendingPlan.employeeId} employeeName={employees.find((e) => e.id === pendingPlan.employeeId)?.name || ""}
-          version={pendingPlan.version} filename={pendingPlan.filename} onClose={() => setPendingPlan(null)}
+          version={pendingPlan.version} filename={pendingPlan.filename} lang={lang} onClose={() => setPendingPlan(null)}
           onAccepted={() => { setPendingPlan(null); void act("in"); }} />}
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
           <FormDialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
@@ -949,7 +953,7 @@ function Checkin() {
               className="w-full max-w-[260px] justify-center gap-2 border border-border"
               onClick={() => { window.location.href = `/telefonbok/${token}`; }}
             >
-              <BookUser className="h-4 w-4" /> Telefonbok
+              <BookUser className="h-4 w-4" /> {p.phonebook}
             </Button>
           )}
           {docsAvailability?.show && (
@@ -962,7 +966,15 @@ function Checkin() {
             </Button>
           )}
 
-          {!nativeApp && !isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px] rounded-md!" />}
+          {!isPizza && !isLoggen && <QrScanButton pill
+            className={pillClass}
+            label={PERSONAL_CHECKIN_TEXT[lang].scan}
+            dialogTitle={LOGIN_DICTS[lang].scanDialogTitle}
+            aimHint={LOGIN_DICTS[lang].scanAimHint}
+            cameraError={LOGIN_DICTS[lang].scanCameraError}
+            lang={lang}
+          />}
+          {!nativeApp && !isPizza && !isLoggen && <RecommendButton variant="ghost" label={p.recommend} lang={lang} className={pillClass} />}
         </div>
 
 
@@ -990,6 +1002,7 @@ function Checkin() {
         laterDays={reviewCheck?.laterDays}
         optoutDays={reviewCheck?.optoutDays}
         optoutLabel={w.notInterested}
+        closeLabel={w.close}
         title={fillWorkerText(w.happy, { brand: isPizza ? "Pizzaregistret" : "Byggliggaren" })}
         body={
           w.reviewBody

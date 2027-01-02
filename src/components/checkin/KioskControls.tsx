@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { Maximize, Minimize, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { workerPagesDict } from "@/lib/worker-pages-i18n";
 
-export function KioskControls() {
+export function KioskControls({ lang }: { lang?: string }) {
+  const p = workerPagesDict(lang);
+  const label = (on: boolean) => (on ? p.exitFullscreen : p.fullscreen);
   const [fullscreen, setFullscreen] = useState(false);
   const [awake, setAwake] = useState(false);
   useEffect(() => {
@@ -32,6 +35,6 @@ export function KioskControls() {
   }
   return <div className="flex items-center justify-end gap-2 border-b border-border bg-muted/40 px-3 py-2">
     <Sun className={awake ? "h-4 w-4 text-primary" : "h-4 w-4 text-muted-foreground"} aria-hidden="true" />
-    <Button variant="ghost" size="icon" onClick={() => void toggle()} aria-label={fullscreen ? "Avsluta helskärm" : "Helskärm"} title={fullscreen ? "Avsluta helskärm" : "Helskärm"}>{fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}</Button>
+    <Button variant="ghost" size="icon" onClick={() => void toggle()} aria-label={label(fullscreen)} title={label(fullscreen)}>{fullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}</Button>
   </div>;
 }

@@ -27,6 +27,8 @@ type Props = {
   optoutLabel?: string;
   /** Sätts till false när servern redan tagit hänsyn till personens svar (inloggade). */
   localGate?: boolean;
+  /** Translated name of the close button on pages with a language choice. */
+  closeLabel?: string;
 };
 
 export function ReviewPrompt({
@@ -41,6 +43,7 @@ export function ReviewPrompt({
   optoutDays,
   optoutLabel = "Ej intresserad",
   localGate = true,
+  closeLabel = "Stäng",
 }: Props) {
   const [visible, setVisible] = useState(false);
 
@@ -97,7 +100,7 @@ export function ReviewPrompt({
       <div className="relative rounded-xl border border-border bg-card shadow-lg p-4">
         <button
           onClick={() => remember(later())}
-          aria-label="Stäng"
+          aria-label={closeLabel}
           className="absolute right-2 top-2 p-1.5 text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />

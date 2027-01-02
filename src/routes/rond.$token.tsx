@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { detectLang, type Lang } from "@/lib/checkin-i18n";
+import { workerPagesDict } from "@/lib/worker-pages-i18n";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SafetyRoundView, type SafetyRoundApi } from "@/components/safety-round/SafetyRoundView";
@@ -25,6 +27,9 @@ export const Route = createFileRoute("/rond/$token")({
 
 function WorkerSafetyRound() {
   const { token } = Route.useParams();
+  const [lang, setLang] = useState<Lang>("sv");
+  useEffect(() => { setLang(detectLang()); }, []);
+  const p = workerPagesDict(lang);
   const load = useServerFn(loadWorkerSafetyRounds);
   const start = useServerFn(startWorkerSafetyRound);
   const save = useServerFn(saveWorkerSafetyRound);
@@ -61,23 +66,21 @@ function WorkerSafetyRound() {
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded-md object-contain" />
-          <Button asChild variant="ghost" size="sm" className="text-muted-foreground"><Link to="/checkin/$token" params={{ token }}><ArrowLeft className="h-4 w-4" />Till incheckningen</Link></Button>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground"><Link to="/checkin/$token" params={{ token }}><ArrowLeft className="h-4 w-4" />{p.back}</Link></Button>
         </div>
-        {isLoading && <p className="text-sm text-muted-foreground">Laddar skyddsronden…</p>}
-        {error && <p role="alert" className="text-sm text-destructive">Skyddsronden kunde inte öppnas. Kontrollera uppkopplingen och försök igen.</p>}
+        {isLoading && <p className="text-sm text-muted-foreground">{p.roundLoading}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{p.roundOpenFailed}</p>}
         {data?.denied && (
           <section className="rounded-lg border border-border bg-card p-4">
-            <h1 className="text-xl font-semibold">Skyddsrond</h1>
+            <h1 className="text-xl font-semibold">{p.round}</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              {data.denied === "not_checked_in" ? "Checka in på den här mobilen först. Skyddsronden öppnas för den som är incheckad och har rollen BAS-U eller Skyddsombud i projektet."
-                : data.denied === "not_role" ? "Skyddsronden öppnas för den som har rollen BAS-U eller Skyddsombud i projektet. Be projektets administratör lägga till rollen på dig under Personer."
-                : "Skyddsronden är inte tillgänglig för det här projektet."}
+              {data.denied === "not_checked_in" ? p.roundCheckIn : data.denied === "not_role" ? p.roundRole : p.roundOff}
             </p>
-            <Button asChild className="mt-4 h-11"><Link to="/checkin/$token" params={{ token }}>Till incheckningen</Link></Button>
+            <Button asChild className="mt-4 h-11"><Link to="/checkin/$token" params={{ token }}>{p.back}</Link></Button>
           </section>
         )}
         {data?.rounds && projectId && <>
-          <p className="mb-3 text-xs text-muted-foreground">{data.rounds.project.name} · inloggad via incheckning som {data.workerName}</p>
+          <p className="mb-3 text-xs text-muted-foreground">{data.rounds.project.name} · {p.roundAs.replace("{name}", data.workerName)}</p>
           <SafetyRoundView projectId={projectId} api={api} offlineScope={`w:${token}`} />
         </>}
       </div>

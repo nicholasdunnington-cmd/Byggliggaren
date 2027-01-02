@@ -10,15 +10,21 @@ import { createRecommendation } from "@/lib/recommendations.functions";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { supabase } from "@/integrations/supabase/client";
 import { REVIEW_URL } from "@/components/ReviewPrompt";
+import { workerPagesDict } from "@/lib/worker-pages-i18n";
 
 type Props = {
   /** "link" = header text link (default), "ghost" = bordered pill button */
   variant?: "link" | "ghost";
   label?: string;
   className?: string;
+  /** Language chosen on the check-in page; Swedish elsewhere. */
+  lang?: string;
 };
 
-export function RecommendButton({ variant = "link", label = "Rekommendera", className = "" }: Props) {
+export function RecommendButton({ variant = "link", label = "Rekommendera", className = "", lang = "sv" }: Props) {
+  const t = workerPagesDict(lang);
+  // The server's own reason is Swedish; other languages get the translated message.
+  const reason = (message: unknown) => (lang === "sv" && typeof message === "string" && message ? message : t.recFailed);
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -54,7 +60,7 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error((body as any)?.error ?? "Kunde inte skicka rekommendationen");
+          throw new Error(reason((body as any)?.error));
         }
       } else {
         const res = await create({ data: { recipientEmail } });
@@ -68,11 +74,11 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
           },
         });
       }
-      toast.success(`Rekommendation skickad till ${recipientEmail}`);
+      toast.success(t.recSent.replace("{email}", recipientEmail));
       setEmail("");
       setOpen(false);
     } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte skicka rekommendationen");
+      toast.error(reason(e?.message));
     } finally {
       setSending(false);
     }
@@ -85,7 +91,7 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className={triggerCls} aria-label="Rekommendera Byggliggaren">
+      <button onClick={() => setOpen(true)} className={triggerCls} aria-label={t.recommend}>
         {variant === "ghost" ? (
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
             <ThumbsUp className="h-3.5 w-3.5" />
@@ -99,27 +105,26 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Rekommendera Byggliggaren</DialogTitle>
+            <DialogTitle>{t.recommend}</DialogTitle>
             <DialogDescription>
-              Fyll i e-postadressen till din kontakt. Vi skickar ett kort mail som berättar att du
-              rekommenderar Byggliggaren, med en länk till Byggliggaren.com.
+              {t.recBody}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             {needsName && (
               <div className="space-y-1.5">
-                <Label htmlFor="rec-name">Ditt namn (avsändare)</Label>
+                <Label htmlFor="rec-name">{t.recName}</Label>
                 <Input
                   id="rec-name"
                   autoComplete="name"
-                  placeholder="För- och efternamn"
+                  placeholder={t.recNameHint}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
             )}
             <div className="space-y-1.5">
-              <Label htmlFor="rec-email">Kontaktens e-post</Label>
+              <Label htmlFor="rec-email">{t.recEmail}</Label>
               <Input
                 id="rec-email"
                 type="email"
@@ -134,7 +139,7 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
           <DialogFooter className="pt-2 flex-col items-stretch gap-3">
             <CtaPill size="sm" onClick={handleSend} disabled={!valid || sending}>
               {sending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-              Skicka rekommendation
+              {t.recSend}
             </CtaPill>
             <a
               href={REVIEW_URL}
@@ -143,10 +148,10 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
               className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
             >
               <GoogleGLogo />
-              Ge oss en recension på Google
+              {t.recReview}
             </a>
             <p className="text-center text-xs text-muted-foreground">
-              Vi uppskattar det mycket – det hjälper oss att utveckla tjänsten.
+              {t.recThanks}
             </p>
           </DialogFooter>
         </DialogContent>

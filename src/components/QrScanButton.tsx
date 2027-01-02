@@ -29,6 +29,7 @@ export function QrScanButton({
   cameraError,
   cameraInfo,
   lang,
+  pill,
 }: {
   className?: string;
   label?: string;
@@ -38,6 +39,8 @@ export function QrScanButton({
   noDetectorError?: string;
   cameraInfo?: string;
   lang?: Lang;
+  /** Same bordered look as the recommend button, for secondary placement. */
+  pill?: boolean;
 }) {
   const tt = scanDict(lang);
   const [open, setOpen] = useState(false);
@@ -252,11 +255,13 @@ export function QrScanButton({
         type="button"
         onClick={() => setOpen(true)}
         className={
-          "w-full flex items-center justify-center gap-3 h-12 rounded-lg bg-foreground text-background font-semibold text-sm hover:bg-foreground/90 active:scale-[0.98] transition-all shadow-sm " +
+          (pill
+            ? "group inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent "
+            : "w-full flex items-center justify-center gap-3 h-12 rounded-lg bg-foreground text-background font-semibold text-sm hover:bg-foreground/90 active:scale-[0.98] transition-all shadow-sm ") +
           (className ?? "")
         }
       >
-        <Camera className="h-5 w-5" />
+        {pill ? <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><Camera className="h-3.5 w-3.5" /></span> : <Camera className="h-5 w-5" />}
         {label ?? "Skanna QR-kod med kameran"}
       </button>
 
